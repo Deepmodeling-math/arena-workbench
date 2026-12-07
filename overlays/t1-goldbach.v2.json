@@ -1,0 +1,300 @@
+{
+  "schema_version": "roadmap-v2",
+  "track_id": "t1-goldbach",
+  "spec_version": {
+    "baseline_commit": "f0c78ec",
+    "boundary_regressions": [
+      {
+        "id": "T1-REG-1",
+        "summary": "Edge case n = 2 is even but goldbachCount(2) = 0; Spec correctly requires 4 <= n.",
+        "parameters": "n = 2 vs n = 4",
+        "expected": "boundary",
+        "reference": "OBS-T1-01"
+      },
+      {
+        "id": "T1-REG-2",
+        "summary": "Chen 1+2 definition permits m prime OR semiprime (e.g. 6 = 2 + 2*2), crucial for bypassing Selberg parity barrier.",
+        "parameters": "IsAlmostPrime2 m",
+        "expected": "positive",
+        "reference": "OBS-T1-02"
+      },
+      {
+        "id": "T1-REG-3",
+        "summary": "M3 [4,1000] requires 0 native_decide; Phase 0 mined minimal witness table showing max small prime = 73 across 168 distinct primes, enabling 10 parallel shards.",
+        "parameters": "4 <= n <= 1000, 10 shards",
+        "expected": "positive",
+        "reference": "OBS-T1-01"
+      }
+    ]
+  },
+  "track_audit": {
+    "summary_en": "M1, M2, and M3 are immediately unlocked. M3 is now partitioned into 10 conflict-free parallel shards (L1), absorbing 20+ concurrent students cleanly while L2/L3 agents tackle M4 Chen's Theorem and M5 conditional reductions.",
+    "summary_zh": "M1、M2、M3 已解锁；M3 扩容为 10 个零冲突并行区间分片（L1 可稳定承载 20+ 同学零冲突推进），L2/L3 主力攻坚陈氏定理 M4 与强哥德巴赫双 OR 条件归约。",
+    "key_bottleneck": "M4"
+  },
+  "milestone_overlays": [
+    {
+      "id": "M0",
+      "title_zh": "热身校准（4、6、Goldbach⇒Chen、三元平移）",
+      "difficulty": "warmup",
+      "tier": "L1",
+      "weight": 5,
+      "max_concurrent_claims": 1,
+      "paper_ref": "Warmup",
+      "math_summary_zh": "已完成并合入：4=2+2、6=3+3、强哥德巴赫蕴含陈氏分解、偶分解加 3 得奇数三元分解。",
+      "axioms": ["propext", "Classical.choice", "Quot.sound"]
+    },
+    {
+      "id": "M1",
+      "title_zh": "哥德巴赫计数等价（goldbachCount > 0 ↔ 可分解）",
+      "difficulty": "easy",
+      "tier": "L1",
+      "weight": 10,
+      "max_concurrent_claims": 3,
+      "paper_ref": "Combinatorial Equivalence",
+      "math_summary_zh": "Finset.card_pos 与过滤谓词等价，无前置依赖，L1 直接并发认领。"
+    },
+    {
+      "id": "M2",
+      "title_zh": "二元哥德巴赫 ⇒ 三元弱哥德巴赫归约",
+      "difficulty": "easy",
+      "tier": "L1",
+      "weight": 10,
+      "max_concurrent_claims": 3,
+      "paper_ref": "Elementary Reduction",
+      "math_summary_zh": "对奇数 m ≥ 7，取 n = m - 3 并复用 M0 的 goldbach_shift_ternary 直接闭合。"
+    },
+    {
+      "id": "M3",
+      "title_zh": "有限范围内核验证（4 ≤ n ≤ 1000，10 分片并行）",
+      "difficulty": "easy",
+      "tier": "L1",
+      "weight": 20,
+      "max_concurrent_claims": 3,
+      "paper_ref": "Kernel-Verified Finite Base",
+      "math_summary_zh": "拆分为 10 个互不冲突的偶数区间分片，使用最小素数对见证表（最大小素数仅 73）内核验真，禁用 native_decide。",
+      "reductions": [
+        {
+          "route_id": "M3-route-10-shards",
+          "label": "Route A: 10-Shard Kernel Witness Partition [4..100]..[902..1000]",
+          "label_zh": "路线 A：10 区间分片内核见证表（支持 10–20 同学零冲突并发）",
+          "decl": "T1Goldbach.Proofs.M3_reduce",
+          "target_prop": "T1Goldbach.M3_BoundedGoldbach1000Prop",
+          "paradigm_axis": { "x": "Finite-Kernel-Cert", "y": "Bounded-Base" },
+          "target_obstructions": ["OBS-T1-01"],
+          "crux_subgoal_id": "M3.1",
+          "branch_state": "ADMITTED",
+          "children": [
+            "T1Goldbach.Proofs.M3_Range4to100Prop",
+            "T1Goldbach.Proofs.M3_Range102to200Prop",
+            "T1Goldbach.Proofs.M3_Range202to300Prop",
+            "T1Goldbach.Proofs.M3_Range302to400Prop",
+            "T1Goldbach.Proofs.M3_Range402to500Prop",
+            "T1Goldbach.Proofs.M3_Range502to600Prop",
+            "T1Goldbach.Proofs.M3_Range602to700Prop",
+            "T1Goldbach.Proofs.M3_Range702to800Prop",
+            "T1Goldbach.Proofs.M3_Range802to900Prop",
+            "T1Goldbach.Proofs.M3_Range902to1000Prop"
+          ],
+          "child_ids": ["M3.1", "M3.2", "M3.3", "M3.4", "M3.5", "M3.6", "M3.7", "M3.8", "M3.9", "M3.10"],
+          "status": "PROPOSED",
+          "notes": "Each shard covers 50 evens (~30-45 primes); 10 independent Lean files eliminate merge conflicts.",
+          "notes_zh": "每片仅含 50 个偶数，10 个独立文件彻底消除 70–80 人并发合并冲突。"
+        }
+      ]
+    },
+    {
+      "id": "M4",
+      "title_zh": "陈景润定理（充分大偶数 = p + P₂，线性筛法）",
+      "difficulty": "hard",
+      "tier": "L3",
+      "weight": 60,
+      "is_crux": true,
+      "max_concurrent_claims": 3,
+      "paper_ref": "Chen (1973), Sci. Sinica 16",
+      "math_summary_zh": "解析数论里程碑：Bombieri–Vinogradov + Jurkat–Richert 线性筛 + 陈氏切换原理绕过 Selberg 奇偶性障碍。",
+      "reductions": [
+        {
+          "route_id": "M4-route-linear-sieve",
+          "label": "Route A: Bombieri–Vinogradov + Linear Sieve + Chen Switching",
+          "label_zh": "路线 A：Bombieri–Vinogradov + 线性筛 + 陈氏切换原理（两级树）",
+          "decl": "T1Goldbach.Proofs.M4_reduce",
+          "target_prop": "T1Goldbach.M4_ChenTheoremProp",
+          "paradigm_axis": { "x": "Linear-Sieve", "y": "Conditional-Reduction" },
+          "target_obstructions": ["OBS-T1-02"],
+          "crux_subgoal_id": "M4.3",
+          "branch_state": "ADMITTED",
+          "children": [
+            "T1Goldbach.Proofs.M4_BombieriVinogradovProp",
+            "T1Goldbach.Proofs.M4_LinearSieveBoundsProp",
+            "T1Goldbach.Proofs.M4_ChenSwitchingProp",
+            "T1Goldbach.Proofs.M4_AsymptoticPositivityProp"
+          ],
+          "child_ids": ["M4.1", "M4.2", "M4.3", "M4.4"],
+          "status": "PROPOSED"
+        }
+      ]
+    },
+    {
+      "id": "M5",
+      "title_zh": "强哥德巴赫猜想（主定理 · 双 OR 条件归约前沿）",
+      "difficulty": "frontier",
+      "tier": "L3",
+      "weight": 100,
+      "max_concurrent_claims": 2,
+      "paper_ref": "Goldbach (1742) — Open Conjecture",
+      "math_summary_zh": "开放猜想：通过圆法与奇偶性突破两条正交 OR 路线推进严格条件归约。",
+      "reductions": [
+        {
+          "route_id": "M5-route-circle-method",
+          "label": "Route A: Hardy–Littlewood Circle Method Decomposition",
+          "label_zh": "路线 A：Hardy–Littlewood 圆法优弧/劣弧分解",
+          "decl": "T1Goldbach.Proofs.M5_reduce",
+          "target_prop": "T1Goldbach.MainTheoremStatement",
+          "paradigm_axis": { "x": "Circle-Method", "y": "Conditional-Reduction" },
+          "target_obstructions": ["OBS-T1-02"],
+          "crux_subgoal_id": "M5.A2",
+          "branch_state": "ADMITTED",
+          "children": [
+            "T1Goldbach.Proofs.M5_MajorArcsAsymptoticProp",
+            "T1Goldbach.Proofs.M5_MinorArcsCancellationProp",
+            "T1Goldbach.Proofs.M5_FiniteCutoffBridgeProp"
+          ],
+          "child_ids": ["M5.A1", "M5.A2", "M5.A3"],
+          "status": "PROPOSED"
+        },
+        {
+          "route_id": "M5-route-parity-barrier",
+          "label": "Route B: Sieve Parity-Barrier Reduction",
+          "label_zh": "路线 B：双线性筛法奇偶性障碍条件归约",
+          "decl": "T1Goldbach.Proofs.m5_reduce",
+          "target_prop": "T1Goldbach.MainTheoremStatement",
+          "paradigm_axis": { "x": "Bilinear/Parity-Break", "y": "Conditional-Reduction" },
+          "target_obstructions": ["OBS-T1-02"],
+          "crux_subgoal_id": "M5.B1",
+          "branch_state": "ADMITTED",
+          "children": [
+            "T1Goldbach.Proofs.M5_BilinearParityBreakProp",
+            "T1Goldbach.Proofs.M5_SmallEvenCoverageProp"
+          ],
+          "child_ids": ["M5.B1", "M5.B2"],
+          "status": "PROPOSED"
+        }
+      ]
+    }
+  ],
+  "subgoals": [
+    { "id": "M3.1", "parent_id": "M3", "route_id": "M3-route-10-shards", "title": "Shard [4, 100]", "title_zh": "分片 [4, 100]", "file": "T1Goldbach/Proofs/M3/shard_01.lean", "target_prop": "T1Goldbach.Proofs.M3_Range4to100Prop", "depends_on": ["M0"], "status": "PROPOSED", "difficulty": "easy", "tier": "L1", "is_crux": true, "max_concurrent_claims": 2, "weight": 2 },
+    { "id": "M3.2", "parent_id": "M3", "route_id": "M3-route-10-shards", "title": "Shard [102, 200]", "title_zh": "分片 [102, 200]", "file": "T1Goldbach/Proofs/M3/shard_02.lean", "target_prop": "T1Goldbach.Proofs.M3_Range102to200Prop", "depends_on": ["M0"], "status": "PROPOSED", "difficulty": "easy", "tier": "L1", "max_concurrent_claims": 2, "weight": 2 },
+    { "id": "M3.3", "parent_id": "M3", "route_id": "M3-route-10-shards", "title": "Shard [202, 300]", "title_zh": "分片 [202, 300]", "file": "T1Goldbach/Proofs/M3/shard_03.lean", "target_prop": "T1Goldbach.Proofs.M3_Range202to300Prop", "depends_on": ["M0"], "status": "PROPOSED", "difficulty": "easy", "tier": "L1", "max_concurrent_claims": 2, "weight": 2 },
+    { "id": "M3.4", "parent_id": "M3", "route_id": "M3-route-10-shards", "title": "Shard [302, 400]", "title_zh": "分片 [302, 400]", "file": "T1Goldbach/Proofs/M3/shard_04.lean", "target_prop": "T1Goldbach.Proofs.M3_Range302to400Prop", "depends_on": ["M0"], "status": "PROPOSED", "difficulty": "easy", "tier": "L1", "max_concurrent_claims": 2, "weight": 2 },
+    { "id": "M3.5", "parent_id": "M3", "route_id": "M3-route-10-shards", "title": "Shard [402, 500]", "title_zh": "分片 [402, 500]", "file": "T1Goldbach/Proofs/M3/shard_05.lean", "target_prop": "T1Goldbach.Proofs.M3_Range402to500Prop", "depends_on": ["M0"], "status": "PROPOSED", "difficulty": "easy", "tier": "L1", "max_concurrent_claims": 2, "weight": 2 },
+    { "id": "M3.6", "parent_id": "M3", "route_id": "M3-route-10-shards", "title": "Shard [502, 600]", "title_zh": "分片 [502, 600]", "file": "T1Goldbach/Proofs/M3/shard_06.lean", "target_prop": "T1Goldbach.Proofs.M3_Range502to600Prop", "depends_on": ["M0"], "status": "PROPOSED", "difficulty": "easy", "tier": "L1", "max_concurrent_claims": 2, "weight": 2 },
+    { "id": "M3.7", "parent_id": "M3", "route_id": "M3-route-10-shards", "title": "Shard [602, 700]", "title_zh": "分片 [602, 700]", "file": "T1Goldbach/Proofs/M3/shard_07.lean", "target_prop": "T1Goldbach.Proofs.M3_Range602to700Prop", "depends_on": ["M0"], "status": "PROPOSED", "difficulty": "easy", "tier": "L1", "max_concurrent_claims": 2, "weight": 2 },
+    { "id": "M3.8", "parent_id": "M3", "route_id": "M3-route-10-shards", "title": "Shard [702, 800]", "title_zh": "分片 [702, 800]", "file": "T1Goldbach/Proofs/M3/shard_08.lean", "target_prop": "T1Goldbach.Proofs.M3_Range702to800Prop", "depends_on": ["M0"], "status": "PROPOSED", "difficulty": "easy", "tier": "L1", "max_concurrent_claims": 2, "weight": 2 },
+    { "id": "M3.9", "parent_id": "M3", "route_id": "M3-route-10-shards", "title": "Shard [802, 900]", "title_zh": "分片 [802, 900]", "file": "T1Goldbach/Proofs/M3/shard_09.lean", "target_prop": "T1Goldbach.Proofs.M3_Range802to900Prop", "depends_on": ["M0"], "status": "PROPOSED", "difficulty": "easy", "tier": "L1", "max_concurrent_claims": 2, "weight": 2 },
+    { "id": "M3.10", "parent_id": "M3", "route_id": "M3-route-10-shards", "title": "Shard [902, 1000]", "title_zh": "分片 [902, 1000]", "file": "T1Goldbach/Proofs/M3/shard_10.lean", "target_prop": "T1Goldbach.Proofs.M3_Range902to1000Prop", "depends_on": ["M0"], "status": "PROPOSED", "difficulty": "easy", "tier": "L1", "max_concurrent_claims": 2, "weight": 2 },
+    { "id": "M4.1", "parent_id": "M4", "route_id": "M4-route-linear-sieve", "title": "Bombieri–Vinogradov Level 1/2 Distribution", "title_zh": "Bombieri–Vinogradov 算术级数 1/2 分布水平", "file": "T1Goldbach/Proofs/M4/bombieri_vinogradov.lean", "target_prop": "T1Goldbach.Proofs.M4_BombieriVinogradovProp", "depends_on": [], "status": "PROPOSED", "difficulty": "hard", "tier": "L3", "max_concurrent_claims": 2, "weight": 22 },
+    {
+      "id": "M4.2",
+      "parent_id": "M4",
+      "route_id": "M4-route-linear-sieve",
+      "title": "Jurkat–Richert Linear Sieve Upper/Lower Bounds",
+      "title_zh": "Jurkat–Richert 线性筛上下界（二级递归节点）",
+      "file": "T1Goldbach/Proofs/M4/linear_sieve.lean",
+      "target_prop": "T1Goldbach.Proofs.M4_LinearSieveBoundsProp",
+      "depends_on": ["M1"],
+      "status": "PROPOSED",
+      "difficulty": "hard",
+      "tier": "L3",
+      "max_concurrent_claims": 2,
+      "weight": 18,
+      "reductions": [
+        {
+          "route_id": "M4.2-route-buchstab",
+          "label": "Level-2 Split: Buchstab Iteration + Remainder Control",
+          "label_zh": "二级拆解：Buchstab 迭代恒等式 + 余项控制",
+          "decl": "T1Goldbach.Proofs.M4_2_reduce",
+          "target_prop": "T1Goldbach.Proofs.M4_LinearSieveBoundsProp",
+          "paradigm_axis": { "x": "Linear-Sieve", "y": "Conditional-Reduction" },
+          "target_obstructions": ["OBS-T1-02"],
+          "crux_subgoal_id": "M4.2b",
+          "branch_state": "ADMITTED",
+          "children": [
+            "T1Goldbach.Proofs.M4_BuchstabIdentityProp",
+            "T1Goldbach.Proofs.M4_SieveRemainderProp"
+          ],
+          "child_ids": ["M4.2a", "M4.2b"],
+          "status": "PROPOSED"
+        }
+      ]
+    },
+    { "id": "M4.2a", "parent_id": "M4.2", "route_id": "M4.2-route-buchstab", "title": "Buchstab Combinatorial Identity", "title_zh": "Buchstab 组合筛法恒等式", "file": "T1Goldbach/Proofs/M4/buchstab.lean", "target_prop": "T1Goldbach.Proofs.M4_BuchstabIdentityProp", "depends_on": [], "status": "PROPOSED", "difficulty": "medium", "tier": "L2", "max_concurrent_claims": 3, "weight": 8 },
+    { "id": "M4.2b", "parent_id": "M4.2", "route_id": "M4.2-route-buchstab", "title": "Well-Factorable Sieve Remainder Estimate", "title_zh": "可分解筛法余项误差估计", "file": "T1Goldbach/Proofs/M4/sieve_remainder.lean", "target_prop": "T1Goldbach.Proofs.M4_SieveRemainderProp", "depends_on": [], "status": "PROPOSED", "difficulty": "hard", "tier": "L3", "is_crux": true, "max_concurrent_claims": 2, "weight": 10 },
+    { "id": "M4.3", "parent_id": "M4", "route_id": "M4-route-linear-sieve", "title": "Chen's Weighted Switching Principle (Crux)", "title_zh": "陈氏加权切换原理（绕过奇偶性障碍 Crux）", "file": "T1Goldbach/Proofs/M4/chen_switching.lean", "target_prop": "T1Goldbach.Proofs.M4_ChenSwitchingProp", "depends_on": ["M4.1", "M4.2"], "status": "PROPOSED", "difficulty": "hard", "tier": "L3", "is_crux": true, "max_concurrent_claims": 2, "weight": 14 },
+    { "id": "M4.4", "parent_id": "M4", "route_id": "M4-route-linear-sieve", "title": "Asymptotic Constant Positivity (C_Chen > 0)", "title_zh": "陈氏下界主项系数严格为正（数值积分界）", "file": "T1Goldbach/Proofs/M4/chen_constant.lean", "target_prop": "T1Goldbach.Proofs.M4_AsymptoticPositivityProp", "depends_on": ["M4.3"], "status": "PROPOSED", "difficulty": "medium", "tier": "L2", "max_concurrent_claims": 3, "weight": 6 },
+    { "id": "M5.A1", "parent_id": "M5", "route_id": "M5-route-circle-method", "title": "Hardy–Littlewood Major Arcs & Singular Series", "title_zh": "圆法优弧渐近主项与奇异级数正性", "file": "T1Goldbach/Proofs/M5/major_arcs.lean", "target_prop": "T1Goldbach.Proofs.M5_MajorArcsAsymptoticProp", "depends_on": ["M1"], "status": "PROPOSED", "difficulty": "hard", "tier": "L3", "max_concurrent_claims": 2, "weight": 30 },
+    { "id": "M5.A2", "parent_id": "M5", "route_id": "M5-route-circle-method", "title": "Binary Minor Arcs Cancellation (Frontier Crux)", "title_zh": "二元圆法劣弧抵消估计（前沿 Crux）", "file": "T1Goldbach/Proofs/M5/minor_arcs.lean", "target_prop": "T1Goldbach.Proofs.M5_MinorArcsCancellationProp", "depends_on": [], "status": "PROPOSED", "difficulty": "frontier", "tier": "L3", "is_crux": true, "max_concurrent_claims": 2, "weight": 60 },
+    { "id": "M5.A3", "parent_id": "M5", "route_id": "M5-route-circle-method", "title": "Finite Verification Bridge [4, N₀]", "title_zh": "小偶数有限验证区间 [4, N₀] 桥接", "file": "T1Goldbach/Proofs/M5/cutoff_bridge.lean", "target_prop": "T1Goldbach.Proofs.M5_FiniteCutoffBridgeProp", "depends_on": ["M3"], "status": "PROPOSED", "difficulty": "medium", "tier": "L2", "max_concurrent_claims": 2, "weight": 10 },
+    { "id": "M5.B1", "parent_id": "M5", "route_id": "M5-route-parity-barrier", "title": "Bilinear Sieve Parity-Breaking Hypothesis (Crux)", "title_zh": "双线性筛法奇偶性障碍突破假设（Crux）", "file": "T1Goldbach/Proofs/M5/parity_break.lean", "target_prop": "T1Goldbach.Proofs.M5_BilinearParityBreakProp", "depends_on": ["M4"], "status": "PROPOSED", "difficulty": "frontier", "tier": "L3", "is_crux": true, "max_concurrent_claims": 2, "weight": 85 },
+    { "id": "M5.B2", "parent_id": "M5", "route_id": "M5-route-parity-barrier", "title": "Small Even Coverage [4, N₁]", "title_zh": "小偶数区间覆盖 [4, N₁]", "file": "T1Goldbach/Proofs/M5/small_evens.lean", "target_prop": "T1Goldbach.Proofs.M5_SmallEvenCoverageProp", "depends_on": ["M3"], "status": "PROPOSED", "difficulty": "medium", "tier": "L2", "max_concurrent_claims": 2, "weight": 15 }
+  ],
+  "l4_tasks": [
+    {
+      "id": "T1-L4.1",
+      "title": "Shared Reusable Small-Prime Certificate Library (Primes ≤ 1000)",
+      "title_zh": "构建 1000 以内共享素性内核证书库（供 10 个 M3 分片复用赚取引用分红）",
+      "tier": "L4",
+      "kind": "shared_helper",
+      "max_concurrent_claims": 3,
+      "weight": 15,
+      "file": "T1Goldbach/Proofs/Shared/primes_le_1000.lean",
+      "obs_id": "OBS-T1-01"
+    },
+    {
+      "id": "T1-L4.2",
+      "title": "Formalize n=2 Cutoff & Semiprime Chen Witness Audit",
+      "title_zh": "形式化 n=2 边界反例与半素数陈氏见证回归测试",
+      "tier": "L4",
+      "kind": "counterexample_formalization",
+      "max_concurrent_claims": 3,
+      "weight": 10,
+      "file": "T1Goldbach/Proofs/Certificates/boundary_checks.lean",
+      "obs_id": "OBS-T1-01"
+    }
+  ],
+  "stage_proposals": [
+    {
+      "id": "T1-S2.1",
+      "stage": "Stage 2 Spec Review Proposal",
+      "title": "Explicit Ternary Goldbach (Vinogradov Asymptotic / Helfgott Route)",
+      "title_zh": "三元弱哥德巴赫定理（Vinogradov 渐近版 / Helfgott 路线）",
+      "depends_on": ["M1", "M2"],
+      "summary": "Provable major number-theory milestone bridging elementary M1–M3 and full Chen M4.",
+      "difficulty": "hard",
+      "status": "DRAFT_PROPOSAL"
+    },
+    {
+      "id": "T1-S2.2",
+      "stage": "Stage 2 Spec Review Proposal",
+      "title": "Conditional Chen's Theorem Given Bombieri–Vinogradov",
+      "title_zh": "Bombieri–Vinogradov 条件下的陈氏定理（可独立积分节点）",
+      "depends_on": ["M1"],
+      "summary": "Promotes M4_reduce into a first-class scored intermediate milestone so sieve teams get immediate credit.",
+      "difficulty": "hard",
+      "status": "DRAFT_PROPOSAL"
+    }
+  ],
+  "planned_provenance": [
+    {
+      "from_node": "M0",
+      "from_decl": "T1Goldbach.Proofs.goldbach_shift_ternary",
+      "from_author": "Osgood001",
+      "to_node": "M2",
+      "to_decl": "T1Goldbach.Proofs.m2_binary_implies_ternary",
+      "to_author": null,
+      "kind": "planned_reuse",
+      "verified": false
+    }
+  ]
+}

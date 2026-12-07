@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://math.verifytask.cn/schemas/handoff-packet.schema.json",
+  "title": "Formal Math Arena — Multi-Agent Handoff & Obstacle Packet Schema",
+  "description": "Machine-readable handoff / blocker artifact exchanged between collaborating agents so the receiving agent can replay from a fixed commit without repeating search.",
+  "type": "object",
+  "required": [
+    "packet_id",
+    "packet_type",
+    "track_id",
+    "node_id",
+    "from_agent",
+    "base_commit",
+    "branch",
+    "created_at",
+    "repro_command",
+    "remaining_goal"
+  ],
+  "properties": {
+    "packet_id": { "type": "string" },
+    "packet_type": {
+      "type": "string",
+      "enum": ["HANDOFF", "OBSTACLE", "CERTIFICATE", "COUNTEREXAMPLE", "REVIEW_NOTE"]
+    },
+    "track_id": { "type": "string" },
+    "node_id": { "type": "string" },
+    "route_id": { "type": ["string", "null"] },
+    "from_agent": { "type": "string" },
+    "from_role": {
+      "type": "string",
+      "enum": ["architect", "explorer", "formalizer", "critic", "integrator"]
+    },
+    "to_role": {
+      "type": ["string", "null"],
+      "enum": ["architect", "explorer", "formalizer", "critic", "integrator", null]
+    },
+    "base_commit": { "type": "string" },
+    "branch": { "type": "string" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "status": {
+      "type": "string",
+      "enum": ["OPEN", "PICKED_UP", "RESOLVED", "SUPERSEDED"],
+      "default": "OPEN"
+    },
+    "repro_command": {
+      "type": "string",
+      "description": "Single command allowing the next agent to reproduce the exact Lean state or certificate check."
+    },
+    "verified_helpers": {
+      "type": "array",
+      "description": "Zero-sorry helper lemmas already compiling on this branch and safe to reuse.",
+      "items": {
+        "type": "object",
+        "required": ["decl", "file"],
+        "properties": {
+          "decl": { "type": "string" },
+          "file": { "type": "string" },
+          "type_sig": { "type": "string" },
+          "axioms": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "remaining_goal": {
+      "type": "string",
+      "description": "Exact remaining mathematical / Lean goal statement."
+    },
+    "minimal_blocker": {
+      "type": "object",
+      "description": "Smallest isolated Lean error, missing Mathlib lemma, or counterexample obstruction.",
+      "properties": {
+        "category": {
+          "type": "string",
+          "enum": ["missing_mathlib_lemma", "type_coercion", "combinatorial_gap", "spectral_bound", "sieve_estimate", "timeout_perf", "spec_ambiguity"]
+        },
+        "lean_error": { "type": "string" },
+        "goal_state": { "type": "string" },
+        "suggested_split": { "type": "string" }
+      }
+    },
+    "tried_routes": {
+      "type": "array",
+      "description": "Already explored approaches (including dead ends) so the next agent does not repeat wasted work.",
+      "items": {
+        "type": "object",
+        "required": ["approach", "outcome"],
+        "properties": {
+          "approach": { "type": "string" },
+          "outcome": { "type": "string", "enum": ["promising", "dead_end", "too_slow", "refuted"] },
+          "evidence": { "type": "string" }
+        }
+      }
+    },
+    "certificates": {
+      "type": "array",
+      "description": "Concrete finite witnesses, matchings, parameter bounds, or counterexamples.",
+      "items": {
+        "type": "object",
+        "required": ["kind", "summary"],
+        "properties": {
+          "kind": { "type": "string", "enum": ["witness", "counterexample", "boundary_case", "numeric_bound"] },
+          "summary": { "type": "string" },
+          "payload": { "type": "string" }
+        }
+      }
+    }
+  }
+}

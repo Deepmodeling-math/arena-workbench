@@ -1,0 +1,15 @@
+# Runtime databases & local client configs
+data/*.db
+data/*.db-wal
+data/*.db-shm
+.arena_client.json
+shared_pool/
+
+# Build & static export outputs
+dist/
+
+# Python caches & OS artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store

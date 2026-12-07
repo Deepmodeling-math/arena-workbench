@@ -1,0 +1,35 @@
+name: Arena Workbench CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-stress:
+    name: Unit Tests, Obstruction Miner & 80-Agent Stress Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run unit, red-team & HTTP roundtrip tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Verify Phase 0 executable obstruction miner (T0/T1/T2)
+        run: python3 -m tools.obstruction_miner --track all
+
+      - name: Run 80-agent 16-thread concurrent stress test
+        run: python3 -m tools.simulate_80_agents
+
+      - name: Verify offline static dashboard bundle export
+        run: python3 -m tools.serve_dashboard --offline --export /tmp/arena-dist

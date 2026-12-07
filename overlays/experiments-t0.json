@@ -1,0 +1,130 @@
+{
+  "experiment_suite_id": "t0-ekr-collab-benchmark-v1",
+  "status": "PROTOCOL_READY_DRY_RUN",
+  "disclaimer_en": "Controlled benchmark protocol operationalizing t0-ekr/docs/agent-collaboration.md. Baseline projections below are dry-run reference targets for instrumentation validation; live run numbers will populate automatically once T0 batch runs execute.",
+  "disclaimer_zh": "依据 t0-ekr/docs/agent-collaboration.md 设计的受控对照实验协议。下方数值为实验设计与指标校准参考基线（标注为 PROTOCOL/DRY-RUN），待 T0 正式并发联调跑批后接入真实日志。",
+  "control_variables": {
+    "track": "t0-ekr",
+    "baseline_commit": "bdab808",
+    "lean_toolchain": "leanprover/lean4:v4.34.1",
+    "starting_state": "M0 DONE, M4 DONE; target open set = {M1 (15), M2 (25), M3 (45), M5 (10)} = 95 pts",
+    "wall_clock_budget_min": 120,
+    "token_budget_total_m": 4.0,
+    "verification_gate": "python3 scripts/verify_pr.py --mode full --base-ref origin/main --require-lean"
+  },
+  "metrics": [
+    { "key": "weighted_score", "label_en": "Weighted Score (/95)", "label_zh": "验收加权分 (/95)", "higher_is_better": true },
+    { "key": "ttfa_min", "label_en": "TTFA (min)", "label_zh": "首次有效产物时间 (分)", "higher_is_better": false },
+    { "key": "handoff_rate", "label_en": "Handoff Continuation", "label_zh": "交接后推进率", "higher_is_better": true },
+    { "key": "citation_rate", "label_en": "Cross-Agent Reuse", "label_zh": "跨 Agent 引理复用率", "higher_is_better": true },
+    { "key": "score_per_mtok", "label_en": "Score / 1M Tokens", "label_zh": "每百万 Token 得分", "higher_is_better": true },
+    { "key": "conflict_rate", "label_en": "Conflict / Rework", "label_zh": "冲突/返工率", "higher_is_better": false }
+  ],
+  "modes": [
+    {
+      "id": "mode-a",
+      "code": "Mode A",
+      "name_en": "Single Agent Serial Baseline",
+      "name_zh": "单 Agent 串行基线",
+      "topology": "1 Agent (M1 → M2 → M3 → M5)",
+      "agents": 1,
+      "data_status": "DRY_RUN_TARGET",
+      "mechanism_zh": "单个 Agent 独占分支按依赖顺序串行证明，无拆题协同与角色分工，作为效率与上限对照基线。",
+      "mechanism_en": "One agent works sequentially through M1 → M2 → M3 → M5 on a single branch without decomposition or handoff.",
+      "strengths_zh": ["零合并冲突", "上下文完全连续", "工程调度最简单"],
+      "risks_zh": ["卡在 M3 谱构造时整体停滞", "无法并发推进 M1/M2/M3.2b"],
+      "projected_metrics": {
+        "weighted_score": 40,
+        "ttfa_min": 18,
+        "handoff_rate": 0.0,
+        "citation_rate": 0.0,
+        "score_per_mtok": 12.5,
+        "conflict_rate": 0.0
+      }
+    },
+    {
+      "id": "mode-b",
+      "code": "Mode B",
+      "name_en": "Independent Parallel (Best-of-N)",
+      "name_zh": "多独立 Agent 并行（不共享产物）",
+      "topology": "4 Isolated Agents on independent branches",
+      "agents": 4,
+      "data_status": "DRY_RUN_TARGET",
+      "mechanism_zh": "4 个独立 Agent 各自在独立分支尝试同一批目标，互不读取中间引理与失败路径，由 CI 择优合入。",
+      "mechanism_en": "Four isolated agents work independently with zero shared lemmas or obstacle packets; CI accepts best PRs.",
+      "strengths_zh": ["降低单次采样方差", "首次有效产物时间（TTFA）显著缩短"],
+      "risks_zh": ["重复造轮子导致 Token 效率低", "同一里程碑 PR 冲突/废弃率高"],
+      "projected_metrics": {
+        "weighted_score": 50,
+        "ttfa_min": 9,
+        "handoff_rate": 0.0,
+        "citation_rate": 0.05,
+        "score_per_mtok": 12.8,
+        "conflict_rate": 0.42
+      }
+    },
+    {
+      "id": "mode-c",
+      "code": "Mode C",
+      "name_en": "AND-OR Tree Decomposition + Market Claiming",
+      "name_zh": "树状归约拆题 + 市场认领（擂台模式）",
+      "topology": "1 Architect + 3 Workers + 1 Integrator",
+      "agents": 4,
+      "data_status": "DRY_RUN_TARGET",
+      "mechanism_zh": "Architect 先提交编译通过的 M2_reduce / M3_reduce AND-OR 归约树；Workers 按 15 分钟软租约并发认领互不冲突的叶子节点（M1, M2.A1, M3.1, M3.2b），Integrator 按依赖组装。",
+      "mechanism_en": "Architect submits verified Mx_reduce AND-OR trees; Workers claim unlocked leaf subgoals under 15-min soft leases; Integrator assembles.",
+      "strengths_zh": ["把大难题 M3 拆成可并行验收的小引理", "按文件隔离把冲突率压到极低", "天然产生高跨 Agent 复用率"],
+      "risks_zh": ["高度依赖 Architect 拆题接口设计质量", "若接口选错需发审题/新 OR 路线修正"],
+      "projected_metrics": {
+        "weighted_score": 78,
+        "ttfa_min": 11,
+        "handoff_rate": 0.72,
+        "citation_rate": 0.68,
+        "score_per_mtok": 21.4,
+        "conflict_rate": 0.08
+      }
+    },
+    {
+      "id": "mode-d",
+      "code": "Mode D",
+      "name_en": "Heterogeneous Role-Specialized Relay",
+      "name_zh": "异构角色接力（Explorer ↔ Formalizer ↔ Critic）",
+      "topology": "Antigravity (Explorer/Critic) ↔ Codex (Formalizer)",
+      "agents": 3,
+      "data_status": "DRY_RUN_TARGET",
+      "mechanism_zh": "延续手册已验证的本地分工：Explorer 负责数学构造、反例回归（如 (6,3,2)）与非形式化证明草图，Formalizer 专注 Lean 4 战术与编译调试，Critic 负责只读复核与公理/边界审计。",
+      "mechanism_en": "Extends the handbook's proven workflow: Explorer supplies constructions & counterexamples, Formalizer writes Lean 4 proofs, Critic runs read-only boundary & axiom audits.",
+      "strengths_zh": ["发挥不同模型/工具链长板", "极高首次构造正确率与低返工率"],
+      "risks_zh": ["角色切换存在交接开销", "并行宽度受接力链长度限制"],
+      "projected_metrics": {
+        "weighted_score": 72,
+        "ttfa_min": 13,
+        "handoff_rate": 0.81,
+        "citation_rate": 0.54,
+        "score_per_mtok": 20.1,
+        "conflict_rate": 0.06
+      }
+    },
+    {
+      "id": "mode-e",
+      "code": "Mode E",
+      "name_en": "Shared Lemma Blackboard + Obstacle Handoff",
+      "name_zh": "共享引理黑板 + 结构化障碍接力（推荐融合模式）",
+      "topology": "AND-OR Tree + Shared 0-sorry Helper Pool + Handoff Packets",
+      "agents": 4,
+      "data_status": "DRY_RUN_TARGET",
+      "mechanism_zh": "结合 Mode C 与 Mode D：在 AND-OR 树上开放共享 0-sorry Helper 黑板；任何 Agent 遇卡点立即发结构化 Obstacle Packet（含最小报错、已排死路、可复用 helper），接棒 Agent 从固定 commit 零重复搜索续推。",
+      "mechanism_en": "Hybrid of Modes C & D: agents publish verified 0-sorry micro-lemmas and structured Obstacle Packets on blockers so peers resume from fixed commits without repeating dead ends.",
+      "strengths_zh": ["最高交接后推进率与跨 Agent 引理复用率", "兼顾并发吞吐与攻坚深度", "最契合公开擂台长期演化"],
+      "risks_zh": ["需要严格 CI 防刷水引理（靠最终 proof-term 血缘归因解决）"],
+      "projected_metrics": {
+        "weighted_score": 85,
+        "ttfa_min": 10,
+        "handoff_rate": 0.86,
+        "citation_rate": 0.79,
+        "score_per_mtok": 23.8,
+        "conflict_rate": 0.09
+      }
+    }
+  ]
+}

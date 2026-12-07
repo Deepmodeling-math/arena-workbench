@@ -1,0 +1,226 @@
+{
+  "schema_version": "obstruction-map-v1",
+  "track_id": "t0-ekr",
+  "generated_at": "2026-12-07T08:56:50Z",
+  "review_status": "AUTO_MINED",
+  "hypothesis_axes": {
+    "x_axis": {
+      "name": "Proof Paradigm",
+      "name_zh": "核心数学工具范式",
+      "values": [
+        "Combinatorial/Averaging",
+        "Cyclic/Shifting",
+        "Spectral/Johnson",
+        "Polynomial/LinearAlg"
+      ]
+    },
+    "y_axis": {
+      "name": "Obstruction Handling",
+      "name_zh": "障碍突破方式",
+      "values": [
+        "Direct/Naive",
+        "Projection-Cancellation",
+        "Extremal-Stability"
+      ]
+    },
+    "cells": [
+      {
+        "cell_id": "T0-C1",
+        "x": "Combinatorial/Averaging",
+        "y": "Direct/Naive",
+        "label": "Naive Double-Counting + EKR Avg",
+        "label_zh": "朴素双计数 + 平均度上界（已证伪死路）",
+        "novelty_priority": "low",
+        "known_dead_end": true
+      },
+      {
+        "cell_id": "T0-C2",
+        "x": "Cyclic/Shifting",
+        "y": "Direct/Naive",
+        "label": "Katona Cyclic Method (M2 Fast Path)",
+        "label_zh": "Katona 环上平均法（闭合 M2 最短路径）",
+        "novelty_priority": "medium",
+        "known_dead_end": false
+      },
+      {
+        "cell_id": "T0-C3",
+        "x": "Spectral/Johnson",
+        "y": "Direct/Naive",
+        "label": "Kneser Hoffman-Lovász (M2 Spectral)",
+        "label_zh": "Kneser 谱方法（为 M3 沉淀特征空间）",
+        "novelty_priority": "high",
+        "known_dead_end": false
+      },
+      {
+        "cell_id": "T0-C4",
+        "x": "Spectral/Johnson",
+        "y": "Projection-Cancellation",
+        "label": "Huang-Zhang Weighted Pseudo-Adjacency (M3 Core)",
+        "label_zh": "加权伪邻接算子 + V₁ 投影消去（M3 核心突破）",
+        "novelty_priority": "frontier",
+        "known_dead_end": false
+      },
+      {
+        "cell_id": "T0-C5",
+        "x": "Polynomial/LinearAlg",
+        "y": "Extremal-Stability",
+        "label": "Degree-Regularized Polynomial / Stability Route",
+        "label_zh": "多项式方法 / Hilton-Milner 稳定性替代路线（空白高新颖）",
+        "novelty_priority": "frontier",
+        "known_dead_end": false
+      }
+    ]
+  },
+  "obstructions": [
+    {
+      "obs_id": "OBS-T0-01",
+      "target_nodes": [
+        "M3",
+        "M5"
+      ],
+      "title": "Sharpness Counterexample at (n, k, d) = (6, 3, 2)",
+      "title_zh": "临界紧性反例：(n, k, d) = (6, 3, 2) 精确半二十面体相交族",
+      "severity": "sharpness",
+      "naive_approach": "Arguments that only require classic EKR condition n >= 2k instead of n >= 2k + 2d - 3.",
+      "naive_approach_zh": "仅利用经典 EKR 条件 n ≥ 2k（而非紧界 n ≥ 2k + 2d - 3）的证明草图。",
+      "failure_mechanism": "At (6,3,2), n=6 >= 2k=6 satisfies classic EKR, yet a 10-set 3-uniform intersecting family (hemi-icosahedron) has EVERY 2-subset of degree exactly 2 > C(6-2-1, 3-2-1) = 1.",
+      "failure_mechanism_zh": "在 (6,3,2) 处满足经典 EKR 条件 n=6 ≥ 2k，但存在 10 元 3-一致相交族使全部 15 个 2-子集的度恰好均为 2 > C(3,0)=1，定理严格不成立。",
+      "bypass_requirement": "Route Crux MUST explicitly rely on n >= 2k + 2d - 3 so that its key inequality separates (7,3,2) from (6,3,2).",
+      "bypass_requirement_zh": "新路线的 Crux 核心不等式必须实质性用到 n ≥ 2k + 2d - 3，能够精确区分 (7,3,2) 与 (6,3,2)。",
+      "executable_witness": {
+        "kind": "counterexample",
+        "verified": true,
+        "repro_command": "python3 -m tools.obstruction_miner --track t0-ekr",
+        "summary": "Constructed 10-set intersecting 3-uniform family on Fin 6: min 2-degree = 2 > threshold 1",
+        "metrics": {
+          "n": 6,
+          "k": 3,
+          "d": 2,
+          "family_size": 10,
+          "min_d_degree": 2,
+          "star_threshold": 1
+        },
+        "payload": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            3
+          ],
+          [
+            0,
+            2,
+            4
+          ],
+          [
+            0,
+            3,
+            5
+          ],
+          [
+            0,
+            4,
+            5
+          ],
+          [
+            1,
+            2,
+            5
+          ],
+          [
+            1,
+            3,
+            4
+          ],
+          [
+            1,
+            4,
+            5
+          ],
+          [
+            2,
+            3,
+            4
+          ],
+          [
+            2,
+            3,
+            5
+          ]
+        ]
+      }
+    },
+    {
+      "obs_id": "OBS-T0-02",
+      "target_nodes": [
+        "M1",
+        "M3",
+        "M5"
+      ],
+      "title": "Naive Averaging / Double-Counting Barrier on Star Family",
+      "title_zh": "朴素双计数平均法屏障（在合法星族上即告失效）",
+      "severity": "blocker",
+      "naive_approach": "Combine M1 double counting with M2 classic EKR (|F| <= C(n-1,k-1)) and conclude min_D deg(D) <= avg_D deg(D) <= C(n-d-1,k-d-1).",
+      "naive_approach_zh": "试图直接把 M1 双计数与 M2 经典 EKR 相乘，用“最小度 ≤ 平均度”推主定理。",
+      "failure_mechanism": "For any valid Star family with d > 0 and n > k, avg d-degree = (k/n)*C(n-d,k-d) is STRICTLY greater than star threshold ((k-d)/(n-d))*C(n-d,k-d). At (7,3,2), avg = 2.1429 > 1.",
+      "failure_mechanism_zh": "只要 d > 0 且 n > k，合法满星族的 d-子集平均度 (k/n)·C(n-d,k-d) 严格大于目标阈值 C(n-d-1,k-d-1)（例如 (7,3,2) 时平均度 2.1429 > 1），纯平均法数学上不可能奏效。",
+      "bypass_requirement": "Route must go beyond unweighted averaging (e.g. annihilating the V₁ star-projection eigenspace via a weighted pseudo-adjacency operator).",
+      "bypass_requirement_zh": "路线必须超越无权平均，例如通过加权伪邻接矩阵精确消去星族对应的 V₁ 一次特征空间投影。",
+      "executable_witness": {
+        "kind": "extremal_positive",
+        "verified": true,
+        "repro_command": "python3 -m tools.obstruction_miner --track t0-ekr",
+        "summary": "Valid Star family at (7,3,2): size=15, avg 2-deg=2.1429 > threshold=1 (min=1)",
+        "metrics": {
+          "verified": true,
+          "n": 7,
+          "k": 3,
+          "d": 2,
+          "star_size": 15,
+          "star_threshold": 1,
+          "average_d_degree": 2.1429,
+          "min_d_degree": 1,
+          "max_d_degree": 5,
+          "gap_ratio": 2.1429
+        }
+      }
+    },
+    {
+      "obs_id": "OBS-T0-03",
+      "target_nodes": [
+        "M3"
+      ],
+      "title": "Non-Trivial Intersecting Family (Hilton-Milner) Kills Single-Center Sketches",
+      "title_zh": "非平凡相交族（Hilton-Milner）击杀“存在中心点”假设",
+      "severity": "trap",
+      "naive_approach": "Assume an extremal intersecting family has a single covering element v* and pick D avoiding v*.",
+      "naive_approach_zh": "假设高最小度相交族近似为星族（存在公共中心元素）再取避开中心点的 d-子集。",
+      "failure_mechanism": "Hilton-Milner family at (7,3,2) has size 13, is 3-uniform intersecting, has NO single covering vertex, yet satisfies min 2-deg = 1 <= 1.",
+      "failure_mechanism_zh": "在 (7,3,2) 构造的 13 元 Hilton-Milner 相交族无任何公共覆盖顶点，单纯依赖“找中心点避开”的组合论点无法覆盖非平凡族。",
+      "bypass_requirement": "Route must handle general non-trivial intersecting families without assuming a star center.",
+      "bypass_requirement_zh": "路线必须对任意无公共覆盖点的相交族成立（如全局二次型/谱界或完整 Hilton-Milner 稳定性分类）。",
+      "executable_witness": {
+        "kind": "extremal_positive",
+        "verified": true,
+        "repro_command": "python3 -m tools.obstruction_miner --track t0-ekr",
+        "summary": "Hilton-Milner at (7,3,2): size=13, single_cover=False, min_2deg=0",
+        "metrics": {
+          "verified": true,
+          "n": 7,
+          "k": 3,
+          "d": 2,
+          "family_size": 13,
+          "is_intersecting": true,
+          "has_single_covering_vertex": false,
+          "min_d_degree": 0,
+          "max_d_degree": 5,
+          "star_threshold": 1
+        }
+      }
+    }
+  ]
+}

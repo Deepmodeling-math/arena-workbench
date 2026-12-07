@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://math.verifytask.cn/schemas/branch-proposal.schema.json",
+  "title": "Formal Math Arena — Exploration Branch Admission & Kill-Gate Schema",
+  "description": "Structured proposal required before admitting a new OR route or exploration branch into the arena pool.",
+  "type": "object",
+  "required": [
+    "proposal_id",
+    "track_id",
+    "parent_node_id",
+    "route_id",
+    "proposer",
+    "paradigm_axis",
+    "target_obstructions",
+    "bypass_mechanism",
+    "crux_claim",
+    "uses_sharp_hypothesis",
+    "subgoals"
+  ],
+  "properties": {
+    "proposal_id": { "type": "string" },
+    "track_id": { "type": "string" },
+    "parent_node_id": { "type": "string" },
+    "route_id": { "type": "string" },
+    "title": { "type": "string" },
+    "title_zh": { "type": "string" },
+    "proposer": { "type": "string" },
+    "paradigm_axis": {
+      "type": "object",
+      "required": ["x", "y"],
+      "properties": {
+        "x": { "type": "string" },
+        "y": { "type": "string" }
+      }
+    },
+    "target_obstructions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" }
+    },
+    "bypass_mechanism": { "type": "string", "minLength": 12 },
+    "crux_claim": { "type": "string", "minLength": 10 },
+    "crux_subgoal_id": { "type": "string" },
+    "uses_sharp_hypothesis": {
+      "type": "boolean",
+      "description": "Whether the crux explicitly depends on the sharp theorem threshold (verified by Barrier Sensitivity Test)."
+    },
+    "claimed_invariants": {
+      "type": "array",
+      "description": "Optional executable predicates tested against extremal positive families & counterexamples in Gate 2.",
+      "items": {
+        "type": "object",
+        "required": ["kind"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "avg_degree_le_star_threshold",
+              "requires_covering_vertex",
+              "weighted_spectral_separation",
+              "pure_linear_sieve_to_1_plus_1",
+              "switching_principle_1_plus_2",
+              "circle_method_minor_arc_gap",
+              "chain_l1_sq_for_l2_le_m",
+              "coord_inf_bound_to_l2_le_m",
+              "strict_pigeonhole_cardinality",
+              "non_strict_pigeonhole"
+            ]
+          },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "ceiling_novelty_claim": {
+      "type": "string",
+      "description": "Answer to Gate 1 ('So What?' Test): what new milestone/route closes if all subgoals succeed?"
+    },
+    "subgoals": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "target_prop", "title"],
+        "properties": {
+          "id": { "type": "string" },
+          "target_prop": { "type": "string" },
+          "title": { "type": "string" },
+          "is_crux": { "type": "boolean", "default": false }
+        }
+      }
+    },
+    "branch_state": {
+      "type": "string",
+      "enum": ["PROPOSED", "ADMITTED", "EXPLORING", "CRUX_PASSED", "PRUNED_LOW_NOVELTY", "REFUTED", "CLOSED"],
+      "default": "PROPOSED"
+    }
+  }
+}

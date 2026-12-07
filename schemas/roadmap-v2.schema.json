@@ -1,0 +1,309 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://math.verifytask.cn/schemas/roadmap-v2.schema.json",
+  "title": "Formal Math Collaboration Arena — Roadmap v2 Schema (AND-OR Reduction Tree & Multi-Agent Collaboration)",
+  "description": "Backward-compatible extension of Deepmodeling-math roadmap.json v1. Preserves canonical_roadmap_bindings_hash by keeping milestone {id, file, declarations, bindings} immutable while adding recursive AND-OR reduction routes, independently verifiable subgoal nodes, claim leases, handoff/obstacle packets, and proof-term provenance.",
+  "type": "object",
+  "required": [
+    "repo",
+    "problem",
+    "tier",
+    "lean_toolchain",
+    "spec_files",
+    "milestones"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": ["roadmap-v1", "roadmap-v2"],
+      "default": "roadmap-v2"
+    },
+    "repo": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+    },
+    "problem": {
+      "type": "string"
+    },
+    "tier": {
+      "type": "string"
+    },
+    "lean_toolchain": {
+      "type": "string"
+    },
+    "spec_files": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "spec_version": {
+      "type": "object",
+      "description": "Frozen problem specification metadata for auditability and regression tracking.",
+      "properties": {
+        "baseline_commit": { "type": "string" },
+        "spec_sha256": { "type": "string" },
+        "boundary_regressions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "summary", "expected"],
+            "properties": {
+              "id": { "type": "string" },
+              "summary": { "type": "string" },
+              "parameters": { "type": "string" },
+              "expected": { "type": "string", "enum": ["positive", "counterexample", "boundary"] },
+              "reference": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "milestones": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/MilestoneNode" }
+    },
+    "subgoals": {
+      "type": "array",
+      "description": "First-class subgoal nodes spawned by verified or proposed AND-OR reductions. Each subgoal can itself be directly proved OR recursively reduced into finer subgoals.",
+      "items": { "$ref": "#/$defs/SubgoalNode" }
+    },
+    "provenance": {
+      "type": "object",
+      "description": "Machine-extracted cross-agent dependency graph from Lean proof terms.",
+      "properties": {
+        "generated_at": { "type": "string", "format": "date-time" },
+        "edges": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ProvenanceEdge" }
+        }
+      }
+    },
+    "stage_proposals": {
+      "type": "array",
+      "description": "Non-binding future milestone proposals (for Spec Review PRs) kept cleanly separate from frozen Spec.lean milestones.",
+      "items": {
+        "type": "object",
+        "required": ["id", "stage", "title", "status"],
+        "properties": {
+          "id": { "type": "string" },
+          "stage": { "type": "string" },
+          "title": { "type": "string" },
+          "title_zh": { "type": "string" },
+          "depends_on": { "type": "array", "items": { "type": "string" } },
+          "summary": { "type": "string" },
+          "lean_sketch": { "type": "string" },
+          "difficulty": { "type": "string", "enum": ["warmup", "easy", "medium", "hard", "frontier"] },
+          "status": { "type": "string", "enum": ["DRAFT_PROPOSAL", "UNDER_REVIEW", "APPROVED"] }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "NodeStatus": {
+      "type": "string",
+      "enum": ["OPEN", "CLAIMED", "REDUCED", "BLOCKED", "DONE", "PROPOSED"]
+    },
+    "Binding": {
+      "type": "object",
+      "required": ["target_prop", "proof_decl"],
+      "properties": {
+        "target_prop": { "type": "string" },
+        "proof_decl": { "type": "string" },
+        "proof_aliases": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "reduction_decls": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "ReductionRoute": {
+      "type": "object",
+      "description": "An OR-branch decomposing a parent target into an AND-conjunction of named Lean Prop children (C1 -> C2 -> ... -> Target). Compatible with v1 {decl, children}.",
+      "required": ["decl", "children"],
+      "properties": {
+        "route_id": {
+          "type": "string",
+          "description": "Stable identifier for competing OR routes (e.g. M3-route-spectral, M3-route-combinatorial)."
+        },
+        "label": { "type": "string" },
+        "label_zh": { "type": "string" },
+        "decl": {
+          "type": "string",
+          "description": "Qualified Lean declaration name for the reduction theorem."
+        },
+        "target_prop": {
+          "type": "string",
+          "description": "Optional explicit target Prop when a milestone has multiple bindings."
+        },
+        "children": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" },
+          "description": "Ordered Lean Prop identifiers matching C1 -> C2 -> ... -> Target."
+        },
+        "child_ids": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Optional corresponding node IDs in top-level `subgoals` for graph linking."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["PROPOSED", "ACTIVE", "VERIFIED_REDUCTION", "CLOSED", "SUPERSEDED"],
+          "default": "VERIFIED_REDUCTION"
+        },
+        "author": { "type": ["string", "null"] },
+        "agent_role": { "type": ["string", "null"] },
+        "pr_number": { "type": ["integer", "null"] },
+        "commit_sha": { "type": ["string", "null"] },
+        "axioms": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "notes": { "type": "string" },
+        "notes_zh": { "type": "string" }
+      }
+    },
+    "ClaimLease": {
+      "type": "object",
+      "description": "Soft lease (default 15 minutes, renewable with reproducible progress) for concurrent multi-agent coordination.",
+      "required": ["agent", "branch", "base_commit", "claimed_at", "lease_expires_at"],
+      "properties": {
+        "agent": { "type": "string" },
+        "agent_type": { "type": "string", "enum": ["human", "codex", "antigravity", "claude", "custom", "hybrid"] },
+        "role": { "type": "string", "enum": ["architect", "explorer", "formalizer", "critic", "integrator"] },
+        "branch": { "type": "string" },
+        "base_commit": { "type": "string" },
+        "pr_number": { "type": ["integer", "null"] },
+        "issue_number": { "type": ["integer", "null"] },
+        "claimed_at": { "type": "string", "format": "date-time" },
+        "lease_expires_at": { "type": "string", "format": "date-time" },
+        "last_heartbeat_at": { "type": "string", "format": "date-time" },
+        "strategy_note": { "type": "string" }
+      }
+    },
+    "MilestoneNode": {
+      "type": "object",
+      "required": ["id", "title", "file", "depends_on", "declarations", "bindings", "status"],
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "title_zh": { "type": "string" },
+        "file": { "type": "string" },
+        "depends_on": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "soft_depends_on": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Suggested reuse dependencies that do not strictly block parallel work."
+        },
+        "declarations": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "bindings": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Binding" }
+        },
+        "reductions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ReductionRoute" }
+        },
+        "status": { "$ref": "#/$defs/NodeStatus" },
+        "owner": { "type": ["string", "null"] },
+        "difficulty": {
+          "type": "string",
+          "enum": ["warmup", "easy", "medium", "hard", "frontier"]
+        },
+        "weight": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Scoring / research weight used for progress weighting and multi-agent experiment evaluation."
+        },
+        "paper_ref": {
+          "type": "string",
+          "description": "Corresponding paper Lemma/Theorem reference (kept distinct from repo milestone ID)."
+        },
+        "math_summary": { "type": "string" },
+        "math_summary_zh": { "type": "string" },
+        "axioms": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "verified_commit": { "type": ["string", "null"] },
+        "verified_pr": { "type": ["integer", "null"] },
+        "active_claims": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ClaimLease" }
+        },
+        "handoffs": {
+          "type": "array",
+          "items": { "type": "object" },
+          "description": "Structured Handoff / Obstacle packets adhering to handoff-packet.schema.json."
+        }
+      }
+    },
+    "SubgoalNode": {
+      "type": "object",
+      "description": "A finer-grained node created inside a ReductionRoute. Supports recursive decomposition via its own `reductions`.",
+      "required": ["id", "parent_id", "route_id", "title", "target_prop", "status"],
+      "properties": {
+        "id": { "type": "string" },
+        "parent_id": { "type": "string" },
+        "route_id": { "type": "string" },
+        "title": { "type": "string" },
+        "title_zh": { "type": "string" },
+        "file": { "type": "string" },
+        "target_prop": { "type": "string" },
+        "proof_decl": { "type": ["string", "null"] },
+        "depends_on": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "status": { "$ref": "#/$defs/NodeStatus" },
+        "owner": { "type": ["string", "null"] },
+        "difficulty": {
+          "type": "string",
+          "enum": ["warmup", "easy", "medium", "hard", "frontier"]
+        },
+        "weight": { "type": "number", "minimum": 0 },
+        "paper_ref": { "type": "string" },
+        "lean_sketch": { "type": "string" },
+        "reductions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ReductionRoute" }
+        },
+        "active_claims": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ClaimLease" }
+        },
+        "handoffs": {
+          "type": "array",
+          "items": { "type": "object" }
+        }
+      }
+    },
+    "ProvenanceEdge": {
+      "type": "object",
+      "required": ["from_node", "to_node", "kind"],
+      "properties": {
+        "from_node": { "type": "string" },
+        "from_decl": { "type": "string" },
+        "from_author": { "type": ["string", "null"] },
+        "to_node": { "type": "string" },
+        "to_decl": { "type": "string" },
+        "to_author": { "type": ["string", "null"] },
+        "kind": {
+          "type": "string",
+          "enum": ["proof_term_ref", "reduction_child", "handoff_continuation", "planned_reuse"]
+        },
+        "verified": { "type": "boolean" }
+      }
+    }
+  }
+}

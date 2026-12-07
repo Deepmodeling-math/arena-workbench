@@ -1,0 +1,487 @@
+{
+  "schema_version": "roadmap-v2",
+  "track_id": "t0-ekr",
+  "spec_version": {
+    "baseline_commit": "bdab808",
+    "paper_url": "https://arxiv.org/html/2407.14091v1",
+    "boundary_regressions": [
+      {
+        "id": "T0-REG-1",
+        "summary": "Sharpness boundary counterexample at (n, k, d) = (6, 3, 2): exact 10-set hemi-icosahedron 3-uniform intersecting family where EVERY 2-subset has degree 2 > C(3,0) = 1.",
+        "parameters": "(n, k, d) = (6, 3, 2)",
+        "expected": "counterexample",
+        "reference": "OBS-T0-01 (verified by obstruction_miner.py)"
+      },
+      {
+        "id": "T0-REG-2",
+        "summary": "Minimal valid regime (n, k, d) = (7, 3, 2): star threshold C(4, 0) = 1, valid Star family has avg 2-deg = 2.1429 > 1 (kills averaging proofs) and min 2-deg = 1.",
+        "parameters": "(n, k, d) = (7, 3, 2)",
+        "expected": "positive",
+        "reference": "OBS-T0-02 (Theorem 1.1 boundary)"
+      },
+      {
+        "id": "T0-REG-3",
+        "summary": "Hilton-Milner 13-set non-trivial intersecting family on Fin 7 has NO single covering vertex, killing star-assumption proofs while satisfying min 2-deg = 0 <= 1.",
+        "parameters": "(n, k, d) = (7, 3, 2), Hilton-Milner",
+        "expected": "boundary",
+        "reference": "OBS-T0-03"
+      }
+    ]
+  },
+  "track_audit": {
+    "summary_en": "M4 is verified (10-line monotonicity lemma), while M3 concentrates the entire spectral proof (Johnson scheme eigenspaces + weighted pseudo-adjacency operator + Lemma 3.3). M2 is mathematically independent of M1 and can run in parallel. Phase 0 Obstruction Mining verified (6,3,2) hemi-icosahedron counterexample and proved M1+M2 averaging is impossible.",
+    "summary_zh": "M4 已验真，核心难点集中在 M3；M2 数学上可与 M1 并行。Phase 0 障碍测绘已机器构造出 (6,3,2) 半二十面体反例并证伪朴素双计数平均路线；已扩容为 L1–L4 分层任务池支持多同学并发推进。",
+    "key_bottleneck": "M3"
+  },
+  "milestone_overlays": [
+    {
+      "id": "M0",
+      "title_zh": "热身校准（度上界与空集度）",
+      "difficulty": "warmup",
+      "tier": "L1",
+      "weight": 5,
+      "max_concurrent_claims": 1,
+      "paper_ref": "Preliminaries",
+      "math_summary": "Basic cardinality properties of subsetDegree F D <= |F| and subsetDegree F ∅ = |F|.",
+      "math_summary_zh": "验证子集度基础性质：subsetDegree F D ≤ |F| 与空集度等于族大小。",
+      "axioms": ["propext", "Classical.choice", "Quot.sound"]
+    },
+    {
+      "id": "M1",
+      "title_zh": "组合双计数与平凡度上界",
+      "difficulty": "easy",
+      "tier": "L1",
+      "weight": 15,
+      "max_concurrent_claims": 3,
+      "paradigm_axis": { "x": "Combinatorial/Averaging", "y": "Direct/Naive" },
+      "paper_ref": "Basic Double Counting",
+      "math_summary": "Double counting ∑_{|D|=d} deg_F(D) = |F| * C(k, d) and trivial bound deg_F(D) <= C(n-d, k-d).",
+      "math_summary_zh": "证明 d-子集度求和等于 |F|·C(k,d)，以及任意 d-子集度不超过 C(n-d, k-d)。首轮 L1 并发入口。",
+      "audit_note": "Unlocked L1 entry milestone; ideal for testing concurrent PRs alongside M2.",
+      "audit_note_zh": "L1 无前置依赖入口，适合与 M2 并发认领作为第一轮多 Agent 联调任务。"
+    },
+    {
+      "id": "M2",
+      "title_zh": "Kneser 图谱与经典 EKR 上界",
+      "difficulty": "medium",
+      "tier": "L2",
+      "weight": 25,
+      "max_concurrent_claims": 3,
+      "paper_ref": "Theorem 2.1 / Classic EKR",
+      "soft_depends_on": [],
+      "math_summary": "Classic Erdős–Ko–Rado bound |F| <= C(n-1, k-1) for 2k <= n. Two competing OR routes: Katona cyclic averaging vs Kneser Hoffman–Lovász spectrum.",
+      "math_summary_zh": "2k ≤ n 时相交族大小不超过 C(n-1, k-1)。两条 OR 竞争路线：Katona 环上平均法（快路径）与 Kneser 谱方法（为 M3 沉淀工具）。",
+      "audit_note": "Although roadmap v1 lists depends_on: [M1], both Katona and spectral proofs can start immediately in parallel.",
+      "audit_note_zh": "尽管 v1 标注依赖 M1，数学上两条 OR 路线均可直接并行；谱方法产出的特征空间引理可直接被 M3 复用。",
+      "reductions": [
+        {
+          "route_id": "M2-route-katona",
+          "label": "Route A: Katona Cyclic Permutation Method",
+          "label_zh": "路线 A：Katona 环上置换平均法",
+          "decl": "T0EKR.Proofs.M2_reduce",
+          "target_prop": "T0EKR.M2_KneserIndependenceProp",
+          "paradigm_axis": { "x": "Cyclic/Shifting", "y": "Direct/Naive" },
+          "target_obstructions": ["OBS-T0-03"],
+          "crux_subgoal_id": "M2.A1",
+          "branch_state": "ADMITTED",
+          "children": [
+            "T0EKR.Proofs.M2_CyclicArcBoundProp",
+            "T0EKR.Proofs.M2_CyclicDoubleCountProp"
+          ],
+          "child_ids": ["M2.A1", "M2.A2"],
+          "status": "PROPOSED",
+          "notes": "Fastest direct path to close M2 without linear algebra overhead.",
+          "notes_zh": "闭合 M2 最短路径，无需提前构造矩阵谱基础设施。"
+        },
+        {
+          "route_id": "M2-route-spectral",
+          "label": "Route B: Kneser KG(n,k) Hoffman–Lovász Spectrum",
+          "label_zh": "路线 B：Kneser 图谱与 Hoffman–Lovász 界",
+          "decl": "T0EKR.Proofs.m2_reduce",
+          "target_prop": "T0EKR.M2_KneserIndependenceProp",
+          "paradigm_axis": { "x": "Spectral/Johnson", "y": "Direct/Naive" },
+          "target_obstructions": ["OBS-T0-02", "OBS-T0-03"],
+          "crux_subgoal_id": "M2.B1",
+          "branch_state": "ADMITTED",
+          "children": [
+            "T0EKR.Proofs.M2_KneserEigenvaluesProp",
+            "T0EKR.Proofs.M2_HoffmanRatioBoundProp"
+          ],
+          "child_ids": ["M2.B1", "M2.B2"],
+          "status": "PROPOSED",
+          "notes": "Higher upfront cost, but directly produces reusable Johnson-scheme eigenspace lemmas for M3.",
+          "notes_zh": "前期投入更高，但产出的 Johnson 方案特征空间引理可被 M3 直接复用。"
+        }
+      ]
+    },
+    {
+      "id": "M3",
+      "title_zh": "加权伪邻接算子与高最小 d-度反证（核心）",
+      "difficulty": "hard",
+      "tier": "L3",
+      "weight": 45,
+      "max_concurrent_claims": 4,
+      "is_crux": true,
+      "paper_ref": "arXiv:2407.14091 §3 (Lemmas 3.1–3.3)",
+      "math_summary": "Core Huang–Zhang contradiction: construct a weighted pseudo-adjacency matrix A_w supported on disjoint k-subsets whose eigenspace decomposition clashes with min d-degree > C(n-d-1, k-d-1).",
+      "math_summary_zh": "Huang–Zhang 全文核心：在互不相交 k-子集上构造加权伪邻接矩阵 A_w，结合 Johnson 特征空间分解、V₁ 投影消去与 Lemma 3.3 最小度估计导出矛盾。",
+      "audit_note": "Primary Crux target: must explicitly bypass OBS-T0-01 ((6,3,2)), OBS-T0-02 (star averaging), and OBS-T0-03 (Hilton-Milner).",
+      "audit_note_zh": "核心 Crux 节点：必须同时绕过 (6,3,2) 紧性反例、星族平均度屏障与 Hilton-Milner 非平凡族。",
+      "reductions": [
+        {
+          "route_id": "M3-route-huang-zhang",
+          "label": "Route A: Huang–Zhang Weighted Pseudo-Adjacency (2-Level Tree)",
+          "label_zh": "路线 A：Huang–Zhang 加权伪邻接算子（两级归约树）",
+          "decl": "T0EKR.Proofs.M3_reduce",
+          "target_prop": "T0EKR.M3_NoHighMinDDegreeProp",
+          "paradigm_axis": { "x": "Spectral/Johnson", "y": "Projection-Cancellation" },
+          "target_obstructions": ["OBS-T0-01", "OBS-T0-02", "OBS-T0-03"],
+          "crux_subgoal_id": "M3.2",
+          "branch_state": "EXPLORING",
+          "children": [
+            "T0EKR.Proofs.M3_JohnsonEigenspaceProp",
+            "T0EKR.Proofs.M3_WeightedOperatorSpectrumProp",
+            "T0EKR.Proofs.M3_MinDegreeQuadraticFormProp"
+          ],
+          "child_ids": ["M3.1", "M3.2", "M3.3"],
+          "status": "PROPOSED",
+          "notes": "Directly mirrors arXiv:2407.14091 Section 3; M3.2 further decomposes recursively into M3.2a (V_1 projection cancellation) and M3.2b (eigenvalue ratio bound citing M4).",
+          "notes_zh": "严格对应原论文第 3 节；M3.2 继续递归拆为 M3.2a（一次投影消去）与 M3.2b（引用 M4 的特征值比值界）。"
+        },
+        {
+          "route_id": "M3-route-naive-avg-refuted",
+          "label": "Route X (Refuted): Naive M1+M2 Averaging Bound",
+          "label_zh": "路线 X（已证伪止损）：朴素 M1+M2 双计数平均法",
+          "decl": "T0EKR.Proofs.m3_reduce",
+          "target_prop": "T0EKR.M3_NoHighMinDDegreeProp",
+          "paradigm_axis": { "x": "Combinatorial/Averaging", "y": "Direct/Naive" },
+          "target_obstructions": ["OBS-T0-02"],
+          "crux_subgoal_id": "M3.X1",
+          "branch_state": "REFUTED",
+          "children": [
+            "T0EKR.Proofs.M3_NaiveAvgDegreeBoundProp"
+          ],
+          "child_ids": ["M3.X1"],
+          "status": "SUPERSEDED",
+          "notes": "Auto-refuted by Gate 2 Over-strong Detector (OBS-T0-02): valid Star family at (7,3,2) has avg 2-deg 2.1429 > 1. Archived to stop 70-80 students from repeating this dead end.",
+          "notes_zh": "已被 Gate 2 自动证伪止损（OBS-T0-02）：(7,3,2) 合法星族平均度 2.1429 > 1，归档警示避免 70–80 位同学重复踩坑。"
+        }
+      ],
+      "handoffs": [
+        {
+          "packet_id": "t0-ekr-M3-blueprint-handoff-01",
+          "packet_type": "HANDOFF",
+          "track_id": "t0-ekr",
+          "node_id": "M3",
+          "route_id": "M3-route-huang-zhang",
+          "from_agent": "Antigravity-Explorer",
+          "from_role": "explorer",
+          "to_role": "formalizer",
+          "base_commit": "bdab808",
+          "branch": "plan/m3-spectral-decomposition",
+          "created_at": "2026-12-07T08:00:00Z",
+          "status": "OPEN",
+          "repro_command": "python3 -m tools.obstruction_miner --track t0-ekr && lake build T0EKR",
+          "verified_helpers": [
+            {
+              "decl": "T0EKR.Proofs.m4_binomial_bounds",
+              "file": "T0EKR/Proofs/M4_TechInequalities.lean",
+              "type_sig": "T0EKR.M4_BinomialBoundsProp",
+              "axioms": ["propext", "Quot.sound"]
+            }
+          ],
+          "remaining_goal": "Formalize M3_reduce : M3_JohnsonEigenspaceProp → M3_WeightedOperatorSpectrumProp → M3_MinDegreeQuadraticFormProp → M3_NoHighMinDDegreeProp",
+          "minimal_blocker": {
+            "category": "spectral_bound",
+            "lean_error": "No Lean blocker yet — awaiting first PR registering M3_reduce children.",
+            "goal_state": "Choose concrete Finset-indexed Matrix representation over ℝ for Kneser adjacency.",
+            "suggested_split": "Start by formalizing M3.2b (pure ℝ/ℕ binomial ratio) citing M4 while another agent builds M3.1 Johnson subspaces."
+          },
+          "tried_routes": [
+            {
+              "approach": "Naive M1+M2 averaging bound",
+              "outcome": "refuted",
+              "evidence": "OBS-T0-02: valid Star family at (7,3,2) has avg 2-degree = 2.1429 > 1."
+            }
+          ],
+          "certificates": [
+            {
+              "kind": "counterexample",
+              "summary": "Exact 10-set hemi-icosahedron counterexample at (6,3,2) with min 2-deg = 2 > 1",
+              "payload": "python3 -m tools.obstruction_miner --track t0-ekr"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M4",
+      "title_zh": "技术二项式与特征值比值不等式",
+      "difficulty": "warmup",
+      "tier": "L1",
+      "weight": 10,
+      "max_concurrent_claims": 1,
+      "paper_ref": "Section 3 Inequality Helper",
+      "math_summary": "Verified 0-sorry proof that 0 < C(n-d-1, k-d-1) <= C(n-d, k-d) under 2 <= d < k and 2k + 2d - 3 <= n.",
+      "math_summary_zh": "已通过 CI 验真合入（PR #2, e930e45），仅使用标准公理 {propext, Quot.sound}。作为首个真实上游产物供 M3.2b 跨 Agent 引用。",
+      "axioms": ["propext", "Quot.sound"],
+      "verified_commit": "e930e45",
+      "verified_pr": 2
+    },
+    {
+      "id": "M5",
+      "title_zh": "主定理组装（Huang–Zhang Theorem 1.1）",
+      "difficulty": "easy",
+      "tier": "L1",
+      "weight": 10,
+      "max_concurrent_claims": 2,
+      "paper_ref": "Theorem 1.1",
+      "math_summary": "Direct contrapositive assembly from M3_NoHighMinDDegreeProp using Classical.byContradiction.",
+      "math_summary_zh": "由 M3 直接反证组装得到存在 d-子集 D 满足 deg_F(D) ≤ C(n-d-1, k-d-1)。一旦 M3 闭合可在数分钟内完成。"
+    }
+  ],
+  "subgoals": [
+    {
+      "id": "M2.A1",
+      "parent_id": "M2",
+      "route_id": "M2-route-katona",
+      "title": "Katona Cyclic Interval Bound (≤ k intersecting arcs)",
+      "title_zh": "Katona 环上区间相交界（至多 k 个相交弧）",
+      "file": "T0EKR/Proofs/M2/katona_arc_bound.lean",
+      "target_prop": "T0EKR.Proofs.M2_CyclicArcBoundProp",
+      "depends_on": [],
+      "status": "PROPOSED",
+      "difficulty": "easy",
+      "tier": "L2",
+      "is_crux": true,
+      "max_concurrent_claims": 3,
+      "weight": 12,
+      "paper_ref": "Katona (1972) Lemma",
+      "lean_sketch": "def M2_CyclicArcBoundProp : Prop :=\n  ∀ (n k : ℕ) (S : Finset (ZMod n)), 1 ≤ k → 2 * k ≤ n →\n  (∀ a ∈ S, ∀ b ∈ S, (cyclicArc k a ∩ cyclicArc k b).Nonempty) → S.card ≤ k"
+    },
+    {
+      "id": "M2.A2",
+      "parent_id": "M2",
+      "route_id": "M2-route-katona",
+      "title": "Averaging over Cyclic Orderings (Permutations)",
+      "title_zh": "全体循环排列双计数平均",
+      "file": "T0EKR/Proofs/M2/katona_double_count.lean",
+      "target_prop": "T0EKR.Proofs.M2_CyclicDoubleCountProp",
+      "depends_on": [],
+      "status": "PROPOSED",
+      "difficulty": "medium",
+      "tier": "L2",
+      "max_concurrent_claims": 3,
+      "weight": 13,
+      "paper_ref": "Katona (1972) Double Count",
+      "lean_sketch": "def M2_CyclicDoubleCountProp : Prop :=\n  ∀ (n k : ℕ) (F : Finset (Finset (Fin n))), IsUniformFamily k F →\n  ∑ σ : Equiv.Perm (Fin n), (F.filter (IsCyclicArc σ)).card = F.card * n * k.factorial * (n - k).factorial"
+    },
+    {
+      "id": "M2.B1",
+      "parent_id": "M2",
+      "route_id": "M2-route-spectral",
+      "title": "Kneser Graph KG(n,k) Exact Eigenvalues",
+      "title_zh": "Kneser 图 KG(n,k) 精确特征值谱",
+      "file": "T0EKR/Proofs/M2/kneser_eigenvalues.lean",
+      "target_prop": "T0EKR.Proofs.M2_KneserEigenvaluesProp",
+      "depends_on": [],
+      "status": "PROPOSED",
+      "difficulty": "hard",
+      "tier": "L3",
+      "is_crux": true,
+      "max_concurrent_claims": 2,
+      "weight": 16,
+      "paper_ref": "Lovász (1979) / Wilson (1984)"
+    },
+    {
+      "id": "M2.B2",
+      "parent_id": "M2",
+      "route_id": "M2-route-spectral",
+      "title": "Hoffman–Lovász Ratio Bound for Regular Graphs",
+      "title_zh": "正则图 Hoffman–Lovász 独立数谱上界",
+      "file": "T0EKR/Proofs/M2/hoffman_ratio.lean",
+      "target_prop": "T0EKR.Proofs.M2_HoffmanRatioBoundProp",
+      "depends_on": [],
+      "status": "PROPOSED",
+      "difficulty": "medium",
+      "tier": "L2",
+      "max_concurrent_claims": 3,
+      "weight": 9,
+      "paper_ref": "Hoffman (1970)"
+    },
+    {
+      "id": "M3.1",
+      "parent_id": "M3",
+      "route_id": "M3-route-huang-zhang",
+      "title": "Johnson Scheme Orthogonal Eigenspace Decomposition",
+      "title_zh": "Johnson 方案正交特征空间分解 V₀ ⊕ … ⊕ V_k",
+      "file": "T0EKR/Proofs/M3/johnson_scheme.lean",
+      "target_prop": "T0EKR.Proofs.M3_JohnsonEigenspaceProp",
+      "depends_on": [],
+      "status": "PROPOSED",
+      "difficulty": "hard",
+      "tier": "L3",
+      "max_concurrent_claims": 3,
+      "weight": 16,
+      "paper_ref": "arXiv:2407.14091 §2"
+    },
+    {
+      "id": "M3.2",
+      "parent_id": "M3",
+      "route_id": "M3-route-huang-zhang",
+      "title": "Weighted Pseudo-Adjacency Operator & Spectrum Bounds",
+      "title_zh": "加权伪邻接算子构造与特征值上界（Crux 二级节点）",
+      "file": "T0EKR/Proofs/M3/weighted_operator.lean",
+      "target_prop": "T0EKR.Proofs.M3_WeightedOperatorSpectrumProp",
+      "depends_on": ["M4", "M3.1"],
+      "status": "PROPOSED",
+      "difficulty": "hard",
+      "tier": "L3",
+      "is_crux": true,
+      "max_concurrent_claims": 2,
+      "weight": 17,
+      "paper_ref": "arXiv:2407.14091 Lemmas 3.1–3.2",
+      "reductions": [
+        {
+          "route_id": "M3.2-route-coeff",
+          "label": "Level-2 Split: Rank-1 Projection Cancellation + Binomial Ratio",
+          "label_zh": "二级拆解：V₁ 一次投影消去 + 二项式特征值比值界",
+          "decl": "T0EKR.Proofs.M3_2_reduce",
+          "target_prop": "T0EKR.Proofs.M3_WeightedOperatorSpectrumProp",
+          "paradigm_axis": { "x": "Spectral/Johnson", "y": "Projection-Cancellation" },
+          "target_obstructions": ["OBS-T0-01", "OBS-T0-02"],
+          "crux_subgoal_id": "M3.2a",
+          "branch_state": "ADMITTED",
+          "children": [
+            "T0EKR.Proofs.M3_SignAlternatingWeightsProp",
+            "T0EKR.Proofs.M3_EigenvalueRatioBoundProp"
+          ],
+          "child_ids": ["M3.2a", "M3.2b"],
+          "status": "PROPOSED"
+        }
+      ]
+    },
+    {
+      "id": "M3.2a",
+      "parent_id": "M3.2",
+      "route_id": "M3.2-route-coeff",
+      "title": "Projection Cancellation on V₁ & Alternating Signs",
+      "title_zh": "V₁ 一次投影项消去与系数符号验证",
+      "file": "T0EKR/Proofs/M3/v1_cancellation.lean",
+      "target_prop": "T0EKR.Proofs.M3_SignAlternatingWeightsProp",
+      "depends_on": ["M3.1"],
+      "status": "PROPOSED",
+      "difficulty": "medium",
+      "tier": "L2",
+      "is_crux": true,
+      "max_concurrent_claims": 3,
+      "weight": 9,
+      "paper_ref": "Lemma 3.1–3.2"
+    },
+    {
+      "id": "M3.2b",
+      "parent_id": "M3.2",
+      "route_id": "M3.2-route-coeff",
+      "title": "Binomial Eigenvalue Ratio Bound (n ≥ 2k+2d-3, cites M4)",
+      "title_zh": "n ≥ 2k+2d-3 下的特征值比值不等式（复用 M4）",
+      "file": "T0EKR/Proofs/M3/eigenvalue_ratios.lean",
+      "target_prop": "T0EKR.Proofs.M3_EigenvalueRatioBoundProp",
+      "depends_on": ["M4"],
+      "status": "PROPOSED",
+      "difficulty": "medium",
+      "tier": "L2",
+      "max_concurrent_claims": 3,
+      "weight": 8,
+      "paper_ref": "Lemma 3.2 Ratio Inequality"
+    },
+    {
+      "id": "M3.3",
+      "parent_id": "M3",
+      "route_id": "M3-route-huang-zhang",
+      "title": "Lemma 3.3: High Min d-Degree ⇒ Positive Quadratic Form",
+      "title_zh": "Lemma 3.3：高最小 d-度导出二次型严格为正（矛盾）",
+      "file": "T0EKR/Proofs/M3/lemma33_quadratic.lean",
+      "target_prop": "T0EKR.Proofs.M3_MinDegreeQuadraticFormProp",
+      "depends_on": ["M1", "M3.2"],
+      "status": "PROPOSED",
+      "difficulty": "hard",
+      "tier": "L3",
+      "max_concurrent_claims": 3,
+      "weight": 12,
+      "paper_ref": "arXiv:2407.14091 Lemma 3.3"
+    },
+    {
+      "id": "M3.X1",
+      "parent_id": "M3",
+      "route_id": "M3-route-naive-avg-refuted",
+      "title": "[REFUTED] Naive Avg Degree <= Star Threshold",
+      "title_zh": "[已证伪] 朴素平均度 ≤ 星阈值（OBS-T0-02）",
+      "file": "T0EKR/Proofs/M3/refuted_avg.lean",
+      "target_prop": "T0EKR.Proofs.M3_NaiveAvgDegreeBoundProp",
+      "depends_on": [],
+      "status": "REFUTED",
+      "difficulty": "easy",
+      "tier": "L4",
+      "max_concurrent_claims": 0,
+      "weight": 0,
+      "paper_ref": "Refuted by OBS-T0-02"
+    }
+  ],
+  "l4_tasks": [
+    {
+      "id": "T0-L4.1",
+      "title": "Formalize (6,3,2) Counterexample in Lean 4 (Sharpness Certificate)",
+      "title_zh": "在 Lean 4 中形式化 (6,3,2) 半二十面体紧性反例（Kill Bounty 证书）",
+      "tier": "L4",
+      "kind": "counterexample_formalization",
+      "max_concurrent_claims": 3,
+      "weight": 15,
+      "file": "T0EKR/Proofs/Certificates/counterexample_632.lean",
+      "obs_id": "OBS-T0-01"
+    },
+    {
+      "id": "T0-L4.2",
+      "title": "Compact Proof & Mathlib Golf Audit on M0 / M4",
+      "title_zh": "M0 / M4 证明精简与独立核查（Compact Proof 质量加分）",
+      "tier": "L4",
+      "kind": "compact_proof",
+      "max_concurrent_claims": 4,
+      "weight": 10,
+      "file": "T0EKR/Proofs/Compact/m4_compact.lean",
+      "obs_id": null
+    },
+    {
+      "id": "T0-L4.3",
+      "title": "Independent Critic Audit: Hilton-Milner Stability Alternative Route",
+      "title_zh": "探索空白高新颖象限：多项式法 / Hilton-Milner 稳定性替代路线立项",
+      "tier": "L4",
+      "kind": "novel_route_scout",
+      "max_concurrent_claims": 3,
+      "weight": 20,
+      "file": "T0EKR/Proofs/Routes/stability_scout.lean",
+      "obs_id": "OBS-T0-03"
+    }
+  ],
+  "planned_provenance": [
+    {
+      "from_node": "M4",
+      "from_decl": "T0EKR.Proofs.m4_binomial_bounds",
+      "from_author": "Osgood001",
+      "to_node": "M3.2b",
+      "to_decl": "T0EKR.Proofs.m3_eigenvalue_ratio_bound",
+      "to_author": null,
+      "kind": "planned_reuse",
+      "verified": false
+    },
+    {
+      "from_node": "M1",
+      "from_decl": "T0EKR.Proofs.m1_double_counting",
+      "from_author": null,
+      "to_node": "M3.3",
+      "to_decl": "T0EKR.Proofs.m3_min_degree_quadratic_form",
+      "to_author": null,
+      "kind": "planned_reuse",
+      "verified": false
+    }
+  ]
+}

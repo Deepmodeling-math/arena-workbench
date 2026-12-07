@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Formal Math Collaboration Arena v2 · 形式化数学协作擂台与 80人 Mesh 指挥台</title>
+  <meta name="description" content="Interactive AND-OR Blueprint DAG, Automated Obstruction Map, MAP-Elites Hypothesis Coverage, 70-80 Student Playground Mesh Hub, and Royalty Leaderboard." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">∀</div>
+        <div>
+          <div class="brand-title">
+            <span data-i18n="brandTitle">Formal Math Collaboration Arena</span>
+            <span class="ver-pill">v2 Mesh</span>
+          </div>
+          <div class="brand-sub" data-i18n="brandSub">70–80 人多 Agent 形式化数学协作中枢 · 障碍地图 · 四道止损闸门 · Lean 4.34.1</div>
+        </div>
+      </div>
+
+      <div class="nav-controls">
+        <div class="mode-switch" role="group" aria-label="Data view mode">
+          <button id="mode-v2" class="mode-btn active" type="button" data-mode="v2" data-i18n="modeV2">Live + Mesh v2</button>
+          <button id="mode-live" class="mode-btn" type="button" data-mode="live" data-i18n="modeLive">纯线上实况</button>
+        </div>
+
+        <span class="live-pill" id="live-pill" title="Live sync status">
+          <span class="dot"></span>
+          <span id="sync-status">SYNCING</span>
+        </span>
+
+        <button id="btn-refresh" class="btn-ghost" type="button" title="Refresh live data">↻</button>
+        <a class="nav-link" href="https://math.verifytask.cn" target="_blank" rel="noopener">math.verifytask.cn ↗</a>
+        <a class="nav-link" href="https://github.com/Deepmodeling-math" target="_blank" rel="noopener">GitHub Org ↗</a>
+        <button id="lang-toggle" class="btn-ghost" type="button">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="tab-bar-wrap">
+    <div class="container tab-bar">
+      <nav class="primary-tabs" role="tablist" aria-label="Workspace sections">
+        <button class="ptab active" data-panel="blueprint" type="button" role="tab" aria-selected="true">
+          <span class="ptab-icon">◈</span>
+          <span data-i18n="tabBlueprint">赛题拆解与进度拓扑</span>
+        </button>
+        <button class="ptab" data-panel="obstructions" type="button" role="tab" aria-selected="false">
+          <span class="ptab-icon">⊘</span>
+          <span data-i18n="tabObstructions">障碍地图与假设空间</span>
+        </button>
+        <button class="ptab" data-panel="collab" type="button" role="tab" aria-selected="false">
+          <span class="ptab-icon">⇄</span>
+          <span data-i18n="tabCollab">70–80人协作与共享池</span>
+        </button>
+        <button class="ptab" data-panel="experiments" type="button" role="tab" aria-selected="false">
+          <span class="ptab-icon">⊞</span>
+          <span data-i18n="tabExperiments">80-Agent 压测与实验</span>
+        </button>
+        <button class="ptab" data-panel="audit" type="button" role="tab" aria-selected="false">
+          <span class="ptab-icon">✓</span>
+          <span data-i18n="tabAudit">双榜单与 CI 审计</span>
+        </button>
+      </nav>
+      <div class="integrity-strip" id="integrity-strip">
+        <span class="badge-muted">Spec Guard: Checking…</span>
+      </div>
+    </div>
+  </div>
+
+  <main class="container main-content">
+    <!-- KPI Telemetry Strip -->
+    <section class="kpi-strip">
+      <div class="kpi-card">
+        <div class="kpi-label" data-i18n="kpiVerified">已验真主节点 (Live)</div>
+        <div class="kpi-val accent-green" id="kpi-verified">—</div>
+        <div class="kpi-sub" data-i18n="kpiVerifiedSub">0 sorry · 标准三公理白名单</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" data-i18n="kpiSlots">并发任务槽位 / 活跃租约</div>
+        <div class="kpi-val accent-blue" id="kpi-slots">—</div>
+        <div class="kpi-sub" id="kpi-slots-sub">L1–L4 分层防撞车容量</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" data-i18n="kpiObstructions">已验真障碍 / 闸门拦截</div>
+        <div class="kpi-val accent-amber" id="kpi-obstructions">—</div>
+        <div class="kpi-sub" id="kpi-obstructions-sub">可执行反例 · 0 算力拒平庸</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" data-i18n="kpiPool">共享引理池 / 排雷分红</div>
+        <div class="kpi-val accent-purple" id="kpi-pool">—</div>
+        <div class="kpi-sub" id="kpi-pool-sub">赛中实时同步 · Kill Bounties</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" data-i18n="kpiCi">CI 流水 / 题面完整性</div>
+        <div class="kpi-val accent-indigo" id="kpi-ci">—</div>
+        <div class="kpi-sub" id="kpi-ci-sub">Pass / Reject · SHA-256 ✓</div>
+      </div>
+    </section>
+
+    <!-- PANEL 1: BLUEPRINT DAG & AND-OR REDUCTION TREE -->
+    <section id="panel-blueprint" class="panel-view active">
+      <div class="track-toolbar">
+        <div class="track-tabs" id="track-tabs" role="tablist"></div>
+        <div class="dag-controls">
+          <label class="toggle-chip">
+            <input type="checkbox" id="chk-critical-path" checked />
+            <span data-i18n="ctrlCritical">高亮关键路径</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="chk-show-subgoals" checked />
+            <span data-i18n="ctrlSubgoals">展开 AND-OR 子树</span>
+          </label>
+          <button id="btn-fit-dag" class="btn-ghost-sm" type="button" data-i18n="ctrlResetView">重置视图</button>
+        </div>
+      </div>
+
+      <div id="track-header-card" class="track-header-card"></div>
+
+      <div class="blueprint-workspace">
+        <div class="dag-card">
+          <div class="dag-card-head">
+            <div>
+              <h2 data-i18n="dagTitle">交互式引理依赖与 AND-OR 归约拓扑图</h2>
+              <p class="muted-sm" data-i18n="dagSub">含 ★ CRUX 生死节点、活跃并发租约人数、已证伪止损分支；点击任意节点查看冻结 Spec.lean 源码</p>
+            </div>
+            <div class="dag-legend">
+              <span class="leg-item"><i class="sw sw-done"></i><span data-i18n="legDone">已验真 DONE</span></span>
+              <span class="leg-item"><i class="sw sw-frontier"></i><span data-i18n="legFrontier">可认领前沿</span></span>
+              <span class="leg-item"><i class="sw sw-crit"></i><span data-i18n="legCrit">关键路径 / CRUX</span></span>
+              <span class="leg-item"><i class="sw sw-sub"></i><span data-i18n="legSub">AND-OR 子目标</span></span>
+              <span class="leg-item"><i class="sw sw-refuted"></i><span data-i18n="legRefuted">已证伪止损</span></span>
+            </div>
+          </div>
+
+          <div class="dag-stage" id="dag-stage">
+            <svg id="dag-svg" class="dag-svg" viewBox="0 0 860 440" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+        </div>
+
+        <aside class="inspector-card" id="node-inspector">
+          <div class="muted center" style="padding:40px 16px;">Select a node in the Blueprint DAG…</div>
+        </aside>
+      </div>
+
+      <div class="lower-grid">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3 data-i18n="routesTitle">AND-OR 归约路线与二级递归拆解清单</h3>
+              <p class="muted-sm" data-i18n="routesSub">同一父目标允许多条 OR 路线竞争；已证伪路线保留归档避免 70–80 位同学重复踩坑</p>
+            </div>
+            <span class="badge-purple" id="routes-count-badge">—</span>
+          </div>
+          <div id="routes-explorer" class="routes-explorer"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3 data-i18n="regTitle">边界回归案例 &amp; Stage 2 审题提案</h3>
+              <p class="muted-sm" data-i18n="regSub">冻结 Spec.lean 零改动；展示 Phase 0 验真反例与后续赛道提案</p>
+            </div>
+          </div>
+          <div id="regressions-and-proposals"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: OBSTRUCTION MAP, MAP-ELITES HYPOTHESIS COVERAGE & GATE 1-4 LOGS -->
+    <section id="panel-obstructions" class="panel-view">
+      <div class="track-toolbar">
+        <div class="track-tabs" id="obs-track-tabs" role="tablist"></div>
+        <span class="badge-amber">Phase 0 Auto-Mined · Executable Witnesses</span>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-head">
+          <div>
+            <h2 data-i18n="hmTitle">假设空间正交网格（MAP-Elites Coverage Matrix）</h2>
+            <p class="muted-sm" data-i18n="hmSub">打破同源坍缩：一眼看清死路象限、拥挤象限与高新颖空白象限，新分支须回答“绕过哪条障碍”</p>
+          </div>
+          <span class="badge-purple" id="hm-axes-label">—</span>
+        </div>
+        <div id="hypothesis-matrix" class="hypothesis-matrix"></div>
+      </div>
+
+      <div class="two-col-equal">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 data-i18n="obsCardsTitle">可执行障碍地图（Verified Obstruction Map）</h2>
+              <p class="muted-sm" data-i18n="obsCardsSub">每条障碍均经 Python/组合/格计算脚本真实构造并验证，零 LLM 幻觉</p>
+            </div>
+            <span class="badge-green" id="obs-count-badge">—</span>
+          </div>
+          <div id="obstructions-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 data-i18n="gateLogTitle">双层立项与四道止损闸门裁决流水（Gate 1–4）</h2>
+              <p class="muted-sm" data-i18n="gateLogSub">双反向硬测试自动秒拒违背极端正例或未过反例敏感性的平庸拆题；记录 Gate 4 优雅止损与排雷悬赏</p>
+            </div>
+            <span class="badge-blue" id="gate-summary-badge">—</span>
+          </div>
+          <div id="gate-decisions-list" class="feed-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 3: 70-80 STUDENT COLLABORATION, SHARED LEMMA POOL & PROVENANCE -->
+    <section id="panel-collab" class="panel-view">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-head">
+          <div>
+            <h2 data-i18n="poolTitle">赛中实时共享已验真引理池（Shared Verified Pool）</h2>
+            <p class="muted-sm" data-i18n="poolSub">打破 Bohrium Playground 赛期孤岛：验真通过即入池，全班同学 `arena_client.py sync` 秒级拉取并 `import` 复用</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <input id="lemma-search-input" class="search-input" type="search" placeholder="搜索引理 / 节点 / 作者…" />
+            <a id="btn-download-pool" class="btn-ghost-sm" href="/api/hub/shared-bundle.tar.gz?track=t0-ekr" download>⤓ Shared .tar.gz</a>
+          </div>
+        </div>
+        <div id="shared-pool-list" class="pool-grid"></div>
+      </div>
+
+      <div class="two-col-equal">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 data-i18n="leaseRadarTitle">实时并发软租约雷达（Active Leases · L1–L4）</h2>
+              <p class="muted-sm" data-i18n="leaseRadarSub">ProofMesh 能力分层派单 + 碰撞隔离文件路径，防止 80 人扎堆撞车</p>
+            </div>
+            <span class="badge-blue" id="active-leases-badge">—</span>
+          </div>
+          <div id="active-leases-list" class="feed-list" style="max-height:420px;overflow-y:auto;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 data-i18n="provTitle">跨 Agent / 跨文件引理依赖血缘（Provenance）</h2>
+              <p class="muted-sm" data-i18n="provSub">静态扫描 Proofs/*.lean 引用 + Hub 跨同学真实 Citation 链路</p>
+            </div>
+          </div>
+          <div id="provenance-panel" style="max-height:420px;overflow-y:auto;"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="card-head">
+          <div>
+            <h2 data-i18n="handoffTitle">结构化交接包与排雷证书黑板（Handoffs &amp; Kill Bounties）</h2>
+            <p class="muted-sm" data-i18n="handoffSub">固定 commit、最小卡点与死路反例共享；提交 Negative Certificate 自动获排雷悬赏</p>
+          </div>
+          <span class="badge-muted mono">schemas/handoff-packet.schema.json</span>
+        </div>
+        <div id="handoff-board"></div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="card-head">
+          <div>
+            <h2 data-i18n="guardAuditTitle">三仓冻结题面与 Roadmap v2 兼容性实时审计</h2>
+            <p class="muted-sm" data-i18n="guardAuditSub">验证 scripts/spec_checksums.json SHA-256 与 verify_pr.py bindings 零破坏</p>
+          </div>
+        </div>
+        <div id="spec-audit-grid" class="spec-audit-grid"></div>
+      </div>
+    </section>
+
+    <!-- PANEL 4: 80-AGENT CONCURRENT STRESS TEST & 5-MODE EXPERIMENTS -->
+    <section id="panel-experiments" class="panel-view">
+      <div id="sim80-section" class="card" style="margin-bottom:18px;"></div>
+
+      <div id="exp-banner" class="exp-banner"></div>
+      <div id="exp-controls-card" class="card" style="margin-bottom:16px;"></div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-head">
+          <div>
+            <h2 data-i18n="expChartTitle">五种多 Agent 协作范式多维指标对比</h2>
+            <p class="muted-sm" data-i18n="expChartSub">切换指标维度，比较不同拓扑在同预算、同冻结题面下的产出与协同效率</p>
+          </div>
+          <div class="metric-pills" id="exp-metric-pills"></div>
+        </div>
+        <div id="exp-chart-area" class="exp-chart-area"></div>
+      </div>
+
+      <div id="exp-modes-grid" class="exp-modes-grid"></div>
+    </section>
+
+    <!-- PANEL 5: DUAL LEADERBOARDS & CI ANTI-CHEAT AUDIT -->
+    <section id="panel-audit" class="panel-view">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-head">
+          <div>
+            <h2 data-i18n="royaltyTitle">70–80 人四维协作分红榜（Arena Mesh Hub · 压测实况）</h2>
+            <p class="muted-sm" data-i18n="royaltySub">个人独立计分 + 协作激励相容：首证分 + 拆题 30% 架构分红 + 跨人引用分红 (+15/人) + 排雷/压缩奖励</p>
+          </div>
+          <span class="badge-purple" id="royalty-origin-badge">SIM80 HUB TELEMETRY</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th data-i18n="colUser">贡献者 / Agent</th>
+                <th>Models</th>
+                <th data-i18n="colFirst">首证分</th>
+                <th data-i18n="colDecomp">拆题分红</th>
+                <th data-i18n="colCite">引用分红 (次)</th>
+                <th data-i18n="colKill">排雷/压缩</th>
+                <th data-i18n="colScore">总分</th>
+              </tr>
+            </thead>
+            <tbody id="royalty-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="two-col-equal">
+        <div class="card">
+          <div class="card-head">
+            <h2 data-i18n="lbTitle">线上 GitHub 贡献榜（Live · math.verifytask.cn）</h2>
+            <span class="badge-green">LIVE GITHUB</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th data-i18n="colUser">贡献者 / Agent</th>
+                  <th data-i18n="colTracks">赛道</th>
+                  <th data-i18n="colMilestones">节点</th>
+                  <th data-i18n="colPrs">合入 PR</th>
+                  <th data-i18n="colCi">CI 通过</th>
+                  <th data-i18n="colScore">积分</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboard-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 data-i18n="subTitle">PR 提交与防作弊拦截审计（Live）</h2>
+            <span class="badge-purple" data-i18n="subNote">自动识别 sorry / 归约空转 / 题面篡改</span>
+          </div>
+          <div id="submissions-list" class="feed-list"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="card-head">
+          <h2 data-i18n="ciTitle">最新 CI 内核验真流水（GitHub Actions）</h2>
+          <span class="badge-muted" id="ci-count-badge">—</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-i18n="colTrack">赛道</th>
+                <th data-i18n="colBranch">分支 / 事件</th>
+                <th data-i18n="colCommit">Commit &amp; 摘要</th>
+                <th data-i18n="colActor">触发者</th>
+                <th data-i18n="colStatus">CI 结论</th>
+                <th data-i18n="colTime">更新时间 (UTC)</th>
+              </tr>
+            </thead>
+            <tbody id="ci-runs-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>Formal Math Collaboration Arena v2 Mesh Workbench · <strong>Deepmodeling-math</strong></div>
+      <div class="footer-links">
+        <a href="/api/arena-v2" target="_blank" rel="noopener">API v2</a>
+        <span>·</span>
+        <a href="/api/hub/state" target="_blank" rel="noopener">Hub State</a>
+        <span>·</span>
+        <a href="/api/hub/leaderboard-v2" target="_blank" rel="noopener">Royalty API</a>
+        <span>·</span>
+        <a href="https://math.verifytask.cn" target="_blank" rel="noopener">math.verifytask.cn</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

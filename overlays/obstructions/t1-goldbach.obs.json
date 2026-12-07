@@ -1,0 +1,132 @@
+{
+  "schema_version": "obstruction-map-v1",
+  "track_id": "t1-goldbach",
+  "generated_at": "2026-12-07T08:56:50Z",
+  "review_status": "AUTO_MINED",
+  "hypothesis_axes": {
+    "x_axis": {
+      "name": "Analytic / Computational Paradigm",
+      "name_zh": "数论与计算方法范式",
+      "values": [
+        "Finite-Kernel-Cert",
+        "Linear-Sieve",
+        "Circle-Method",
+        "Bilinear/Parity-Break"
+      ]
+    },
+    "y_axis": {
+      "name": "Target Scope",
+      "name_zh": "目标与条件层级",
+      "values": [
+        "Bounded-Base",
+        "Conditional-Reduction",
+        "Full-Unconditional"
+      ]
+    },
+    "cells": [
+      {
+        "cell_id": "T1-C1",
+        "x": "Finite-Kernel-Cert",
+        "y": "Bounded-Base",
+        "label": "10-Shard Kernel Prime Witness Table (M3)",
+        "label_zh": "10 分片内核素性见证表（M3 零冲突并发）",
+        "novelty_priority": "medium",
+        "known_dead_end": false
+      },
+      {
+        "cell_id": "T1-C2",
+        "x": "Linear-Sieve",
+        "y": "Conditional-Reduction",
+        "label": "Chen 1+2 Conditional Reduction (M4_reduce)",
+        "label_zh": "陈氏 1+2 线性筛 + 切换原理条件归约（M4 核心）",
+        "novelty_priority": "high",
+        "known_dead_end": false
+      },
+      {
+        "cell_id": "T1-C3",
+        "x": "Linear-Sieve",
+        "y": "Full-Unconditional",
+        "label": "Pure Linear Sieve -> Strong Goldbach 1+1 (Parity Dead End)",
+        "label_zh": "纯线性筛直攻 1+1 强哥德巴赫（奇偶性障碍死路）",
+        "novelty_priority": "low",
+        "known_dead_end": true
+      },
+      {
+        "cell_id": "T1-C4",
+        "x": "Circle-Method",
+        "y": "Conditional-Reduction",
+        "label": "Hardy-Littlewood Major/Minor Arc Split (M5 Route A)",
+        "label_zh": "圆法优弧/劣弧条件归约（M5 路线 A）",
+        "novelty_priority": "frontier",
+        "known_dead_end": false
+      },
+      {
+        "cell_id": "T1-C5",
+        "x": "Bilinear/Parity-Break",
+        "y": "Conditional-Reduction",
+        "label": "Bilinear Parity-Breaking Hypothesis (M5 Route B)",
+        "label_zh": "双线性奇偶性突破条件归约（M5 路线 B）",
+        "novelty_priority": "frontier",
+        "known_dead_end": false
+      }
+    ]
+  },
+  "obstructions": [
+    {
+      "obs_id": "OBS-T1-01",
+      "target_nodes": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "title": "Cutoff Boundary (n=2 Fails) & M3 Anti-Cheat Kernel Trap",
+      "title_zh": "小偶数边界（n=2 不成立）与 M3 内核验真防作弊陷阱",
+      "severity": "implementation",
+      "naive_approach": "Use native_decide / bv_decide for M3 [4,1000] or forget 4 <= n cutoff.",
+      "naive_approach_zh": "对 M3 直接用 native_decide（触发 CI 封杀）或忽略 n=2 反例边界。",
+      "failure_mechanism": "goldbachCount(2)=0; native_decide injects Lean.ofReduceBool (forbidden axiom); monolithic decide on 499 cases causes heartbeat timeouts.",
+      "failure_mechanism_zh": "goldbachCount(2)=0；native_decide 会引入被禁公理 ofReduceBool；单文件暴力 decide 499 个偶数易超心跳上限。",
+      "bypass_requirement": "Shard [4,1000] into 10 parallel ranges using explicit prime pair witnesses (max small prime needed is only 73; 159 distinct primes total).",
+      "bypass_requirement_zh": "采用 10 区间分片 + 显式素数对见证表（全区间最小素数最大仅 73，共仅需验证 159 个素数），零 native_decide。",
+      "executable_witness": {
+        "kind": "kernel_trap",
+        "verified": true,
+        "repro_command": "python3 -m tools.obstruction_miner --track t1-goldbach",
+        "summary": "Verified all 499 evens in [4,1000] (max small prime p=73, 168 distinct primes); goldbachCount(2)=0",
+        "metrics": {
+          "n2_goldbach_count": 0,
+          "verified_evens_4_to_1000": 499,
+          "max_min_prime_witness": 73,
+          "distinct_primes_needed": 168
+        }
+      }
+    },
+    {
+      "obs_id": "OBS-T1-02",
+      "target_nodes": [
+        "M4",
+        "M5"
+      ],
+      "title": "Selberg Sieve Parity Barrier (1+2 Achievable vs 1+1 Blocked)",
+      "title_zh": "Selberg 筛法奇偶性障碍（为何线性筛能证陈氏 1+2 却无法直证 1+1）",
+      "severity": "blocker",
+      "naive_approach": "Apply pure Bombieri-Vinogradov + linear sieve upper/lower bounds directly to M5 Strong Goldbach (1+1).",
+      "naive_approach_zh": "试图仅用线性筛 + Bombieri-Vinogradov 分布信息直接闭合 M5 强哥德巴赫（1+1）。",
+      "failure_mechanism": "Pure sieve information in APs up to level 1/2 cannot distinguish numbers with odd vs even prime-factor multiplicity Ω(m) (Selberg parity barrier); Chen's switching principle bypasses this ONLY by allowing P₂ (Ω(m) <= 2).",
+      "failure_mechanism_zh": "在分布水平 ≤ 1/2 时，纯筛法无法区分素因子个数 Ω(m) 的奇偶性；陈景润切换原理通过放宽至 P₂（允许 2 个素因子乘积）才绕过奇偶性障碍。",
+      "bypass_requirement": "M4 routes must explicitly incorporate Chen's switching bound against P₃; M5 routes must isolate a genuine parity-breaking or binary minor-arc hypothesis.",
+      "bypass_requirement_zh": "M4 路线必须显式引入陈氏切换原理控制三素数乘积；M5 路线必须显式分离劣弧抵消或双线性奇偶性突破假设。",
+      "executable_witness": {
+        "kind": "barrier_proof",
+        "verified": true,
+        "repro_command": "python3 -m tools.obstruction_miner --track t1-goldbach",
+        "summary": "Parity balance on [2,1000]: odd Ω(m)=507 vs even Ω(m)=492; semiprime Chen witness 6 = 2 + 2*2 verified.",
+        "metrics": {
+          "odd_big_omega_2_1000": 507,
+          "even_big_omega_2_1000": 492,
+          "chen_semiprime_witness": "6 = 2 + 2*2"
+        }
+      }
+    }
+  ]
+}

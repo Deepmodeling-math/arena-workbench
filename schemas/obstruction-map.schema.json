@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://math.verifytask.cn/schemas/obstruction-map.schema.json",
+  "title": "Formal Math Arena — Automated Obstruction Map Schema",
+  "description": "Machine-verified catalog of why naive approaches fail, exact executable counterexamples/witnesses, hypothesis-space paradigm axes, and bypass requirements.",
+  "type": "object",
+  "required": ["schema_version", "track_id", "generated_at", "hypothesis_axes", "obstructions"],
+  "properties": {
+    "schema_version": { "type": "string", "const": "obstruction-map-v1" },
+    "track_id": { "type": "string" },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "review_status": {
+      "type": "string",
+      "enum": ["AUTO_MINED", "HUMAN_REVIEWED", "FROZEN"],
+      "default": "AUTO_MINED"
+    },
+    "hypothesis_axes": {
+      "type": "object",
+      "required": ["x_axis", "y_axis", "cells"],
+      "properties": {
+        "x_axis": {
+          "type": "object",
+          "required": ["name", "name_zh", "values"],
+          "properties": {
+            "name": { "type": "string" },
+            "name_zh": { "type": "string" },
+            "values": { "type": "array", "items": { "type": "string" }, "minItems": 2 }
+          }
+        },
+        "y_axis": {
+          "type": "object",
+          "required": ["name", "name_zh", "values"],
+          "properties": {
+            "name": { "type": "string" },
+            "name_zh": { "type": "string" },
+            "values": { "type": "array", "items": { "type": "string" }, "minItems": 2 }
+          }
+        },
+        "cells": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["cell_id", "x", "y", "label", "novelty_priority"],
+            "properties": {
+              "cell_id": { "type": "string" },
+              "x": { "type": "string" },
+              "y": { "type": "string" },
+              "label": { "type": "string" },
+              "label_zh": { "type": "string" },
+              "novelty_priority": { "type": "string", "enum": ["low", "medium", "high", "frontier"] },
+              "known_dead_end": { "type": "boolean", "default": false }
+            }
+          }
+        }
+      }
+    },
+    "obstructions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "obs_id",
+          "title",
+          "severity",
+          "naive_approach",
+          "failure_mechanism",
+          "bypass_requirement",
+          "executable_witness"
+        ],
+        "properties": {
+          "obs_id": { "type": "string" },
+          "target_nodes": { "type": "array", "items": { "type": "string" } },
+          "title": { "type": "string" },
+          "title_zh": { "type": "string" },
+          "severity": { "type": "string", "enum": ["blocker", "sharpness", "trap", "implementation"] },
+          "naive_approach": { "type": "string" },
+          "naive_approach_zh": { "type": "string" },
+          "failure_mechanism": { "type": "string" },
+          "failure_mechanism_zh": { "type": "string" },
+          "bypass_requirement": { "type": "string" },
+          "bypass_requirement_zh": { "type": "string" },
+          "executable_witness": {
+            "type": "object",
+            "required": ["kind", "verified", "repro_command", "summary", "metrics"],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": ["counterexample", "extremal_positive", "barrier_proof", "kernel_trap"]
+              },
+              "verified": { "type": "boolean" },
+              "repro_command": { "type": "string" },
+              "summary": { "type": "string" },
+              "metrics": { "type": "object" },
+              "payload": {}
+            }
+          }
+        }
+      }
+    }
+  }
+}
