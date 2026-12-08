@@ -164,6 +164,24 @@ def run_arena_mesh_80_agents(
             "claimed_invariants": [{"kind": "chain_l1_sq_for_l2_le_m"}],
             "subgoals": [{"id": "X4", "target_prop": "T2Crypto.Proofs.BadChain", "title": "Bad M2 Chain", "is_crux": True}],
         },
+        {
+            "proposal_id": "sim-bad-t3a-real", "track_id": "t3-qinfo-zauner", "parent_node_id": "M1",
+            "route_id": "T3A-M1-real-fiducial", "proposer": "stu60_l3",
+            "paradigm_axis": {"x": "Clifford-Zauner-Symmetry", "y": "Fixed-Small-d"},
+            "target_obstructions": ["OBS-T3A-01"], "bypass_mechanism": "Use real unit vector (cos a, sin a) for d=2 WH-SIC",
+            "crux_claim": "Real amplitudes achieve uniform 1/3 overlap on Pauli shifts", "uses_sharp_hypothesis": False,
+            "claimed_invariants": [{"kind": "basis_aligned_real_fiducial"}],
+            "subgoals": [{"id": "X5", "target_prop": "T3Zauner.Proofs.BadReal", "title": "Bad Real d=2", "is_crux": True}],
+        },
+        {
+            "proposal_id": "sim-bad-t3b-gold", "track_id": "t3-apn-walsh", "parent_node_id": "T1",
+            "route_id": "T3B-T1-gold-ea", "proposer": "stu61_l3",
+            "paradigm_axis": {"x": "Gold-Power-EA", "y": "n6-NonClassical"},
+            "target_obstructions": ["OBS-T3B-02"], "bypass_mechanism": "Perturb Gold x^3 with linear map L(x)+c",
+            "crux_claim": "Affine tweak yields non-classical [0^46, 2^16, 4^1] spectrum", "uses_sharp_hypothesis": False,
+            "claimed_invariants": [{"kind": "affine_perturb_gold_cube"}],
+            "subgoals": [{"id": "X6", "target_prop": "T3APN.Witness.BadGoldEA", "title": "Bad Gold EA", "is_crux": True}],
+        },
         # 5 Valid novel proposals across distinct MAP-Elites cells!
         {
             "proposal_id": "sim-good-t0-spec", "track_id": "t0-ekr", "parent_node_id": "M3",
@@ -215,9 +233,87 @@ def run_arena_mesh_80_agents(
             "uses_sharp_hypothesis": True, "claimed_invariants": [{"kind": "strict_pigeonhole_cardinality"}],
             "subgoals": [{"id": "M3.1", "target_prop": "T2Crypto.Proofs.M3_BoxPigeonholeCollisionProp", "title": "Box Pigeonhole", "is_crux": True}],
         },
+        {
+            "proposal_id": "sim-good-t3a-bloch", "track_id": "t3-qinfo-zauner", "parent_node_id": "M1",
+            "route_id": "T3A-M1-bloch-v2", "proposer": "stu62_l3",
+            "paradigm_axis": {"x": "Explicit-Bloch-Fiducial", "y": "Fixed-Small-d"},
+            "target_obstructions": ["OBS-T3A-01"],
+            "bypass_mechanism": "Construct exact complex-phase Bloch fiducial (cos(theta/2), exp(i*pi/4)*sin(theta/2))",
+            "crux_claim": "Complex phase eliminates real XZ=0 obstruction and achieves uniform 1/3 overlap",
+            "uses_sharp_hypothesis": True, "claimed_invariants": [{"kind": "complex_bloch_fiducial"}],
+            "subgoals": [{"id": "M1.1", "target_prop": "T3Zauner.Proofs.M1_ComplexFiducialNormProp", "title": "d=2 Complex Norm", "is_crux": True}],
+        },
+        {
+            "proposal_id": "sim-good-t3b-qam", "track_id": "t3-apn-walsh", "parent_node_id": "T1",
+            "route_id": "T3B-T1-qam-v2", "proposer": "stu63_l3",
+            "paradigm_axis": {"x": "QAM-Matrix-SAT", "y": "n6-NonClassical"},
+            "target_obstructions": ["OBS-T3B-01", "OBS-T3B-02"],
+            "bypass_mechanism": "Solve quadratic APN matrix (QAM) constraints directly outside Gold CCZ orbit + exact integer FWHT",
+            "crux_claim": "Exact 64-int truth table matches non-classical [0^46, 2^16, 4^1] with zero floating point",
+            "uses_sharp_hypothesis": True, "claimed_invariants": [{"kind": "qam_nonclassical_exact_fwht"}],
+            "subgoals": [{"id": "T1.1", "target_prop": "T3APN.Witness.T1_QAMSearchProp", "title": "n=6 QAM Search", "is_crux": True}],
+        },
     ]
     for pr in proposals:
         hub.submit_branch_proposal(pr)
+
+    # Step 1b (v2.1 ProofMesh): L3 architects submit Closed Micro-Hole Skeletons spawning L1/L2 chore holes!
+    sk1 = hub.submit_skeleton(
+        track_id="t0-ekr",
+        parent_node_id="M3",
+        author="stu55_l3",
+        model="claude-opus",
+        glue_code="theorem m3_skeleton (h1 : T0EKR.JohnsonOrthogonalProp) (h2 : T0EKR.PseudoAdjRatioProp) : T0EKR.M3_MainProp := by exact h2 h1",
+        holes=[
+            {"name": "h_johnson_orth", "prop": "∀ n k, 2 * k ≤ n → T0EKR.JohnsonOrthogonalProp n k", "tier": "L1", "weight": 8},
+            {"name": "h_v1_cancel", "prop": "∀ n k d, 2 * k + 2 * d - 3 ≤ n → T0EKR.V1ProjectionZeroProp n k d", "tier": "L2", "weight": 12},
+            {"name": "h_pseudo_adj_crux", "prop": "∀ n k d, 2 * k + 2 * d - 3 ≤ n → T0EKR.PseudoAdjRatioProp n k d", "tier": "L3", "weight": 18},
+        ],
+        keep_hole="h_pseudo_adj_crux",
+    )
+    sk2 = hub.submit_skeleton(
+        track_id="t3-qinfo-zauner",
+        parent_node_id="M1",
+        author="stu62_l3",
+        model="antigravity-pro",
+        glue_code="theorem d2_sic_skeleton (h1 : T3Zauner.D2NormEqOne) (h2 : T3Zauner.D2PauliThird) : T3Zauner.wh_sic_d2_stmt := by exact ⟨h1, h2⟩",
+        holes=[
+            {"name": "h_d2_norm", "prop": "Complex.normSq (Real.cos (θ/2)) + Complex.normSq (Real.sin (θ/2)) = 1", "tier": "L1", "weight": 7},
+            {"name": "h_d2_pauli_third", "prop": "∀ a b : ZMod 2, (a, b) ≠ (0, 0) → whOverlap d2Fiducial a b = (1 : ℝ) / 3", "tier": "L1", "weight": 9},
+        ],
+    )
+    skeleton_holes_spawned = len(sk1.get("spawned_holes", [])) + len(sk2.get("spawned_holes", []))
+
+    # Step 1c (v2.1 ProofMesh): Populate structured negative_cache across distinct model families
+    # triggering Stage 1 (L3/hard upgrade) on t1-goldbach:M4.3 and Stage 2 (NEEDS_REPLAN) on t0-ekr:M3.2a!
+    hub.report_failure(
+        track_id="t1-goldbach", node_id="M4.3", member="stu26_l2", model="claude-code",
+        failure_class="TACTIC_TIMEOUT", strategy_fingerprint="sieve_linear_direct_simp",
+        compiler_verified_error="deterministic timeout at `simp [Finset.sum_mul]` (maxHeartbeats=200000)",
+        agent_hypothesis="Switching inequality needs explicit prime-triple reindexing before applying Finset.sum_le_sum.",
+        compile_ms=145000,
+    )
+    hub.report_failure(
+        track_id="t1-goldbach", node_id="M4.3", member="stu27_l2", model="codex",
+        failure_class="TACTIC_TIMEOUT", strategy_fingerprint="sieve_linear_nlinarith",
+        compiler_verified_error="tactic `nlinarith` failed: linear arithmetic exceeded 200k heartbeats on 3-sum bound",
+        agent_hypothesis="Factor out P_3 bilinear weight first via L3 skeleton decomposition.",
+        compile_ms=180000,
+    )
+    hub.report_failure(
+        track_id="t0-ekr", node_id="M3.2a", member="stu28_l2", model="claude-code",
+        failure_class="MISSING_HYPOTHESIS", strategy_fingerprint="johnson_eig_unweighted",
+        compiler_verified_error="type mismatch: failed to synthesize `2 * k + 2 * d - 3 ≤ n` in eigenvalue denominator check",
+        agent_hypothesis="Subgoal M3.2a statement omits explicit `k > d` hypothesis needed for positive ratio.",
+        compile_ms=210000,
+    )
+    hub.report_failure(
+        track_id="t0-ekr", node_id="M3.2a", member="stu29_l2", model="codex",
+        failure_class="MISSING_HYPOTHESIS", strategy_fingerprint="johnson_eig_matrix_mul",
+        compiler_verified_error="unsolved goals: `⊢ 0 < n - k - d` cannot be discharged from current M3.2a assumptions",
+        agent_hypothesis="Confirmed across OpenAI family: M3.2a needs replanning to carry `2*k + 2*d - 3 ≤ n`.",
+        compile_ms=260000,
+    )
 
     # Step 2: Concurrent 80-student wave calling next-task + claim via 16 worker threads!
     assigned: list[tuple[dict[str, str], dict[str, Any]]] = []
@@ -254,6 +350,7 @@ def run_arena_mesh_80_agents(
     #   - ~12% stall for 2 windows -> auto-pruned by Gate 4 GRACEFUL_KILL (saving ~60% of their remaining token cap!)
     #   - ~36% remain actively working with live leases (so dashboard shows real-time 80-student occupancy!)
     early_stopped = 0
+    task_closed_aborts = 0
     total_tokens_m = 0.0
     wasted_tokens_m = 0.0
     cross_citations = 0
@@ -285,6 +382,9 @@ def run_arena_mesh_80_agents(
                 "citations": cites,
                 "token_count": rng.randint(45, 210),
                 "weight": rec["weight"],
+                "lease_id": lease["lease_id"],
+                "lease_epoch": lease["lease_epoch"],
+                "submission_id": f"sim80-sub-{idx:03d}",
                 "is_compact_improvement": (st["tier"] == "L4" and mod == 3),
                 "origin": "sim80_stress_test",
             })
@@ -292,8 +392,16 @@ def run_arena_mesh_80_agents(
 
         elif mod == 4:
             # Gate 4 Early Stopping: 2 consecutive windows with 0 Crux progress => GRACEFUL_KILL!
-            hub.renew_lease(lease["lease_id"], crux_progress_delta=0.0, tokens_spent_k=35.0)
-            kg2 = hub.renew_lease(lease["lease_id"], crux_progress_delta=0.0, tokens_spent_k=70.0)
+            r1 = hub.renew_lease(lease["lease_id"], lease_epoch=lease["lease_epoch"], crux_progress_delta=0.0, tokens_spent_k=35.0)
+            if r1.get("error") == "task_closed":
+                task_closed_aborts += 1
+                total_tokens_m += 0.03
+                continue
+            kg2 = hub.renew_lease(lease["lease_id"], lease_epoch=lease["lease_epoch"], crux_progress_delta=0.0, tokens_spent_k=70.0)
+            if kg2.get("error") == "task_closed":
+                task_closed_aborts += 1
+                total_tokens_m += 0.035
+                continue
             if kg2.get("kill_gate", {}).get("decision") == "GRACEFUL_KILL":
                 early_stopped += 1
             hub.publish_handoff({
@@ -314,7 +422,9 @@ def run_arena_mesh_80_agents(
 
         elif mod == 5 and st["tier"] in {"L3", "L4"}:
             # Cheap Negative Certificate refuting a sub-route -> Kill Bounty!
-            hub.renew_lease(lease["lease_id"], negative_certificate_submitted=True, tokens_spent_k=45.0)
+            r_nc = hub.renew_lease(lease["lease_id"], lease_epoch=lease["lease_epoch"], negative_certificate_submitted=True, tokens_spent_k=45.0)
+            if r_nc.get("error") == "task_closed":
+                task_closed_aborts += 1
             hub.publish_handoff({
                 "track_id": tid,
                 "node_id": nid,
@@ -331,9 +441,13 @@ def run_arena_mesh_80_agents(
             total_tokens_m += 0.045
 
         else:
-            # Active student continuing with positive Crux progress (keeps live leases visible on dashboard!)
-            hub.renew_lease(lease["lease_id"], crux_progress_delta=0.35, tokens_spent_k=50.0)
-            total_tokens_m += rng.uniform(0.05, 0.11)
+            # Active student continuing with positive Crux progress (or immediately aborting on 409 task_closed!)
+            r_act = hub.renew_lease(lease["lease_id"], lease_epoch=lease["lease_epoch"], crux_progress_delta=0.35, tokens_spent_k=50.0)
+            if r_act.get("error") == "task_closed":
+                task_closed_aborts += 1
+                total_tokens_m += 0.03
+            else:
+                total_tokens_m += rng.uniform(0.05, 0.11)
 
     elapsed_ms = round((time.perf_counter() - t0) * 1000, 1)
     snap = hub.get_snapshot()
@@ -360,12 +474,17 @@ def run_arena_mesh_80_agents(
         "unique_nodes_touched": unique_touched,
         "unique_nodes_verified": unique_verified,
         "hypothesis_cells_covered": len(covered_cells),
-        "hypothesis_cells_total": 13,
+        "hypothesis_cells_total": 19,
         "file_or_node_collisions": file_collisions,
         "collision_rate": round(file_collisions / max(len(assigned), 1), 3),
         "dead_end_attempts": snap["summary"]["proposals_rejected"],
         "gate_rejections_zero_cost": snap["summary"]["proposals_rejected"],
         "early_stopped_branches": early_stopped,
+        "task_closed_409_aborts": task_closed_aborts,
+        "skeleton_holes_spawned": skeleton_holes_spawned,
+        "needs_replan_halted": snap["summary"]["needs_replan_nodes"],
+        "metacognition_signals": snap["summary"]["metacognition_signals"],
+        "negative_cache_entries": snap["summary"]["negative_cache_entries"],
         "kill_bounties_awarded": snap["summary"]["kill_bounties_awarded"],
         "cross_student_citations": cross_citations,
         "active_leases_remaining": snap["summary"]["active_leases"],

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T09:08:28Z",
+  "generated_at": "2026-12-08T16:04:12Z",
   "status": "STRESS_TEST_VERIFIED",
   "disclaimer_zh": "基于真实 SQLite WAL ArenaHubStore（16 线程并发调用 80 个异构 Agent，含真实 Gate 1-4 校验、租约防撞车与血缘分红引擎）的端到端压测与对照仿真结果。",
   "disclaimer_en": "End-to-end 16-thread stress test executing 80 heterogeneous student agents against the real SQLite WAL ArenaHubStore, Admission/Kill Gates, and 4-Pillar Royalty Engine.",
@@ -28,39 +28,46 @@
     "total_agents": 80,
     "assigned_agents": 80,
     "dispatch_errors": 0,
-    "elapsed_ms": 142.0,
-    "unique_nodes_touched": 44,
-    "unique_nodes_verified": 23,
-    "hypothesis_cells_covered": 10,
-    "hypothesis_cells_total": 13,
+    "elapsed_ms": 251.7,
+    "unique_nodes_touched": 52,
+    "unique_nodes_verified": 26,
+    "hypothesis_cells_covered": 16,
+    "hypothesis_cells_total": 19,
     "file_or_node_collisions": 0,
     "collision_rate": 0.0,
-    "dead_end_attempts": 4,
-    "gate_rejections_zero_cost": 4,
-    "early_stopped_branches": 8,
+    "dead_end_attempts": 6,
+    "gate_rejections_zero_cost": 6,
+    "early_stopped_branches": 7,
+    "task_closed_409_aborts": 8,
+    "skeleton_holes_spawned": 5,
+    "needs_replan_halted": 1,
+    "metacognition_signals": 6,
+    "negative_cache_entries": 4,
     "kill_bounties_awarded": 3,
-    "cross_student_citations": 45,
-    "active_leases_remaining": 37,
-    "total_tokens_m": 6.54,
-    "wasted_tokens_m": 0.36,
-    "wasted_token_ratio": 0.055
+    "cross_student_citations": 37,
+    "active_leases_remaining": 31,
+    "total_tokens_m": 5.88,
+    "wasted_tokens_m": 0.31,
+    "wasted_token_ratio": 0.054
   },
   "top_royalty_preview": [
     {
-      "actor": "stu21_l1",
+      "actor": "stu52_l3",
       "models": [
-        "gpt-mini"
+        "codex-pro"
       ],
       "tracks": [
         "t1-goldbach"
       ],
       "first_verify_pts": 400,
       "decomp_royalty_pts": 0,
-      "citation_royalty_pts": 15,
+      "citation_royalty_pts": 0,
       "kill_and_quality_pts": 0,
-      "total_points": 415,
+      "total_points": 400,
       "verified_lemmas": 1,
-      "citations_received": 1,
+      "disproofs_verified": 0,
+      "grace_shared_credits": 0,
+      "citations_received": 0,
       "admitted_routes": 0,
       "negative_certificates": 0,
       "rank": 1
@@ -75,52 +82,16 @@
       ],
       "first_verify_pts": 340,
       "decomp_royalty_pts": 0,
-      "citation_royalty_pts": 15,
-      "kill_and_quality_pts": 0,
-      "total_points": 355,
-      "verified_lemmas": 1,
-      "citations_received": 1,
-      "admitted_routes": 0,
-      "negative_certificates": 0,
-      "rank": 2
-    },
-    {
-      "actor": "stu04_l1",
-      "models": [
-        "deepseek-v3.2"
-      ],
-      "tracks": [
-        "t1-goldbach"
-      ],
-      "first_verify_pts": 240,
-      "decomp_royalty_pts": 0,
-      "citation_royalty_pts": 75,
-      "kill_and_quality_pts": 0,
-      "total_points": 315,
-      "verified_lemmas": 1,
-      "citations_received": 5,
-      "admitted_routes": 0,
-      "negative_certificates": 0,
-      "rank": 3
-    },
-    {
-      "actor": "stu03_l1",
-      "models": [
-        "gpt-mini"
-      ],
-      "tracks": [
-        "t1-goldbach"
-      ],
-      "first_verify_pts": 240,
-      "decomp_royalty_pts": 0,
       "citation_royalty_pts": 30,
       "kill_and_quality_pts": 0,
-      "total_points": 270,
+      "total_points": 370,
       "verified_lemmas": 1,
+      "disproofs_verified": 0,
+      "grace_shared_credits": 0,
       "citations_received": 2,
       "admitted_routes": 0,
       "negative_certificates": 0,
-      "rank": 4
+      "rank": 2
     },
     {
       "actor": "Osgood001",
@@ -138,29 +109,54 @@
       "kill_and_quality_pts": 0,
       "total_points": 235,
       "verified_lemmas": 4,
-      "citations_received": 12,
+      "disproofs_verified": 0,
+      "grace_shared_credits": 0,
+      "citations_received": 11,
       "admitted_routes": 0,
       "negative_certificates": 0,
-      "rank": 5
+      "rank": 3
     },
     {
-      "actor": "stu42_l2",
+      "actor": "stu14_l1",
       "models": [
-        "codex"
+        "opencode-lite"
+      ],
+      "tracks": [
+        "t3-apn-walsh"
+      ],
+      "first_verify_pts": 180,
+      "decomp_royalty_pts": 0,
+      "citation_royalty_pts": 0,
+      "kill_and_quality_pts": 0,
+      "total_points": 180,
+      "verified_lemmas": 1,
+      "disproofs_verified": 0,
+      "grace_shared_credits": 0,
+      "citations_received": 0,
+      "admitted_routes": 0,
+      "negative_certificates": 0,
+      "rank": 4
+    },
+    {
+      "actor": "stu11_l1",
+      "models": [
+        "opencode-lite"
       ],
       "tracks": [
         "t2-crypto"
       ],
       "first_verify_pts": 120,
       "decomp_royalty_pts": 0,
-      "citation_royalty_pts": 0,
+      "citation_royalty_pts": 30,
       "kill_and_quality_pts": 0,
-      "total_points": 120,
+      "total_points": 150,
       "verified_lemmas": 1,
-      "citations_received": 0,
+      "disproofs_verified": 0,
+      "grace_shared_credits": 0,
+      "citations_received": 2,
       "admitted_routes": 0,
       "negative_certificates": 0,
-      "rank": 6
+      "rank": 5
     },
     {
       "actor": "stu43_l2",
@@ -172,38 +168,42 @@
       ],
       "first_verify_pts": 120,
       "decomp_royalty_pts": 0,
-      "citation_royalty_pts": 0,
+      "citation_royalty_pts": 30,
       "kill_and_quality_pts": 0,
-      "total_points": 120,
+      "total_points": 150,
       "verified_lemmas": 1,
-      "citations_received": 0,
+      "disproofs_verified": 0,
+      "grace_shared_credits": 1,
+      "citations_received": 2,
+      "admitted_routes": 0,
+      "negative_certificates": 0,
+      "rank": 6
+    },
+    {
+      "actor": "stu23_l1",
+      "models": [
+        "opencode-lite"
+      ],
+      "tracks": [
+        "t1-goldbach"
+      ],
+      "first_verify_pts": 120,
+      "decomp_royalty_pts": 0,
+      "citation_royalty_pts": 15,
+      "kill_and_quality_pts": 0,
+      "total_points": 135,
+      "verified_lemmas": 1,
+      "disproofs_verified": 0,
+      "grace_shared_credits": 1,
+      "citations_received": 1,
       "admitted_routes": 0,
       "negative_certificates": 0,
       "rank": 7
     },
     {
-      "actor": "stu63_l3",
+      "actor": "stu33_l2",
       "models": [
-        "claude-opus"
-      ],
-      "tracks": [
-        "t0-ekr"
-      ],
-      "first_verify_pts": 90,
-      "decomp_royalty_pts": 0,
-      "citation_royalty_pts": 15,
-      "kill_and_quality_pts": 0,
-      "total_points": 105,
-      "verified_lemmas": 1,
-      "citations_received": 1,
-      "admitted_routes": 0,
-      "negative_certificates": 0,
-      "rank": 8
-    },
-    {
-      "actor": "stu02_l1",
-      "models": [
-        "opencode-lite"
+        "codex"
       ],
       "tracks": [
         "t2-crypto"
@@ -214,26 +214,51 @@
       "kill_and_quality_pts": 0,
       "total_points": 102,
       "verified_lemmas": 1,
+      "disproofs_verified": 0,
+      "grace_shared_credits": 0,
       "citations_received": 2,
+      "admitted_routes": 0,
+      "negative_certificates": 0,
+      "rank": 8
+    },
+    {
+      "actor": "stu24_l1",
+      "models": [
+        "gpt-mini"
+      ],
+      "tracks": [
+        "t3-apn-walsh"
+      ],
+      "first_verify_pts": 100,
+      "decomp_royalty_pts": 0,
+      "citation_royalty_pts": 0,
+      "kill_and_quality_pts": 0,
+      "total_points": 100,
+      "verified_lemmas": 1,
+      "disproofs_verified": 0,
+      "grace_shared_credits": 0,
+      "citations_received": 0,
       "admitted_routes": 0,
       "negative_certificates": 0,
       "rank": 9
     },
     {
-      "actor": "stu33_l2",
+      "actor": "stu03_l1",
       "models": [
-        "codex"
+        "gpt-mini"
       ],
       "tracks": [
-        "t2-crypto"
+        "t3-apn-walsh"
       ],
-      "first_verify_pts": 80,
+      "first_verify_pts": 36,
       "decomp_royalty_pts": 0,
-      "citation_royalty_pts": 15,
+      "citation_royalty_pts": 45,
       "kill_and_quality_pts": 0,
-      "total_points": 95,
+      "total_points": 81,
       "verified_lemmas": 1,
-      "citations_received": 1,
+      "disproofs_verified": 0,
+      "grace_shared_credits": 0,
+      "citations_received": 3,
       "admitted_routes": 0,
       "negative_certificates": 0,
       "rank": 10

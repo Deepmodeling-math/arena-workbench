@@ -39,6 +39,8 @@ CHALLENGE_IDS = {
     "t0-ekr": "formal-math-collaboration-arena-t0-calibration-hua-25cb2bc0",
     "t1-goldbach": "formal-math-collaboration-arena-t1-goldbach",
     "t2-crypto": "formal-math-collaboration-arena-t2-crypto",
+    "t3-qinfo-zauner": "zauner-s-conjecture-weyl-heisenberg-sic-povm-fiduc-d09f80e1",
+    "t3-apn-walsh": "walsh-amplitude-distributions-of-quadratic-apn-fun-018d7fea",
 }
 
 
@@ -162,19 +164,65 @@ def cmd_propose(args: argparse.Namespace) -> int:
 def cmd_renew(args: argparse.Namespace) -> int:
     cfg = load_cfg()
     hub = (args.hub or cfg["hub_url"]).rstrip("/")
+    body: dict[str, Any] = {
+        "lease_id": args.lease_id,
+        "crux_progress_delta": args.crux_delta,
+        "weaker_reduction_submitted": args.weaker_reduction,
+        "negative_certificate_submitted": args.negative_cert,
+        "tokens_spent_k": args.tokens_k,
+    }
+    if args.lease_epoch is not None:
+        body["lease_epoch"] = args.lease_epoch
+    res = _http_json(f"{hub}/api/hub/renew", method="POST", body=body)
+    if res.get("error") == "task_closed":
+        print(
+            f"[STOP_IMMEDIATELY · 409 task_closed] Node already verified by `{res.get('closed_by')}` "
+            f"({res.get('closed_decl')}). Abort proof loop and call `arena_client.py next --claim`.",
+            file=sys.stderr,
+        )
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0 if res.get("ok") else 1
+
+
+def cmd_skeleton(args: argparse.Namespace) -> int:
+    cfg = load_cfg()
+    hub = (args.hub or cfg["hub_url"]).rstrip("/")
+    spec = json.loads(Path(args.skeleton_json).read_text(encoding="utf-8"))
+    spec.setdefault("author", cfg["agent"])
+    spec.setdefault("model", cfg.get("model", ""))
+    res = _http_json(f"{hub}/api/hub/skeleton", method="POST", body=spec)
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0 if res.get("ok") else 1
+
+
+def cmd_report_failure(args: argparse.Namespace) -> int:
+    cfg = load_cfg()
+    hub = (args.hub or cfg["hub_url"]).rstrip("/")
     res = _http_json(
-        f"{hub}/api/hub/renew",
+        f"{hub}/api/hub/failure",
         method="POST",
         body={
-            "lease_id": args.lease_id,
-            "crux_progress_delta": args.crux_delta,
-            "weaker_reduction_submitted": args.weaker_reduction,
-            "negative_certificate_submitted": args.negative_cert,
-            "tokens_spent_k": args.tokens_k,
+            "track_id": args.track,
+            "node_id": args.node,
+            "member": args.agent or cfg["agent"],
+            "model": args.model or cfg.get("model", ""),
+            "failure_class": args.failure_class,
+            "strategy_fingerprint": args.strategy,
+            "compiler_verified_error": args.compiler_error or "",
+            "agent_hypothesis": args.hypothesis or "",
+            "compile_ms": args.compile_ms,
         },
     )
     print(json.dumps(res, ensure_ascii=False, indent=2))
     return 0 if res.get("ok") else 1
+
+
+def cmd_metacognition(args: argparse.Namespace) -> int:
+    cfg = load_cfg()
+    hub = (args.hub or cfg["hub_url"]).rstrip("/")
+    res = _http_json(f"{hub}/api/hub/metacognition")
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0
 
 
 def cmd_handoff(args: argparse.Namespace) -> int:
@@ -234,25 +282,29 @@ def cmd_submit(args: argparse.Namespace) -> int:
 
     # Register verified lemma in Arena Mesh Hub Shared Pool for instant reuse by peers
     citations = [c.strip() for c in (args.cites or "").split(",") if c.strip()]
-    res = _http_json(
-        f"{hub}/api/hub/lemmas",
-        method="POST",
-        body={
-            "track_id": args.track,
-            "node_id": args.node,
-            "decl": args.decl,
-            "author": args.agent or cfg["agent"],
-            "student": cfg.get("student", ""),
-            "model": cfg.get("model", ""),
-            "module": args.module or proof_file.stem,
-            "type_sig": args.type_sig or "",
-            "lean_code": lean_code,
-            "citations": citations,
-            "token_count": len(lean_code.split()),
-            "is_compact_improvement": args.compact,
-            "origin": "playground-synced",
-        },
-    )
+    body: dict[str, Any] = {
+        "track_id": args.track,
+        "node_id": args.node,
+        "decl": args.decl,
+        "author": args.agent or cfg["agent"],
+        "student": cfg.get("student", ""),
+        "model": cfg.get("model", ""),
+        "module": args.module or proof_file.stem,
+        "type_sig": args.type_sig or "",
+        "lean_code": lean_code,
+        "citations": citations,
+        "token_count": len(lean_code.split()),
+        "is_compact_improvement": args.compact,
+        "is_disproof": args.disproof,
+        "origin": "playground-synced",
+    }
+    if args.lease_id:
+        body["lease_id"] = args.lease_id
+    if args.lease_epoch is not None:
+        body["lease_epoch"] = args.lease_epoch
+    if args.submission_id:
+        body["submission_id"] = args.submission_id
+    res = _http_json(f"{hub}/api/hub/lemmas", method="POST", body=body)
     print(json.dumps(res, ensure_ascii=False, indent=2))
     return 0 if res.get("ok") else 1
 
@@ -295,14 +347,37 @@ def main() -> int:
     p_prop.add_argument("--hub", default=None)
     p_prop.set_defaults(func=cmd_propose)
 
-    p_ren = sub.add_parser("renew", help="Renew soft lease under Gate 4 VoI rule")
+    p_ren = sub.add_parser("renew", help="Renew soft lease under Dual TTL + Gate 4 VoI + 409 task_closed")
     p_ren.add_argument("--lease-id", required=True)
+    p_ren.add_argument("--lease-epoch", type=int, default=None)
     p_ren.add_argument("--crux-delta", type=float, default=0.0)
     p_ren.add_argument("--weaker-reduction", action="store_true")
     p_ren.add_argument("--negative-cert", action="store_true")
     p_ren.add_argument("--tokens-k", type=float, default=40.0)
     p_ren.add_argument("--hub", default=None)
     p_ren.set_defaults(func=cmd_renew)
+
+    p_sk = sub.add_parser("skeleton", help="Submit L3 closed micro-hole skeleton (1-8 holes)")
+    p_sk.add_argument("skeleton_json")
+    p_sk.add_argument("--hub", default=None)
+    p_sk.set_defaults(func=cmd_skeleton)
+
+    p_fail = sub.add_parser("report-failure", help="Log failure to negative_cache & trigger 2-stage replan")
+    p_fail.add_argument("--track", required=True)
+    p_fail.add_argument("--node", required=True)
+    p_fail.add_argument("--failure-class", required=True)
+    p_fail.add_argument("--strategy", required=True)
+    p_fail.add_argument("--compiler-error", default="")
+    p_fail.add_argument("--hypothesis", default="")
+    p_fail.add_argument("--compile-ms", type=int, default=0)
+    p_fail.add_argument("--agent", default=None)
+    p_fail.add_argument("--model", default=None)
+    p_fail.add_argument("--hub", default=None)
+    p_fail.set_defaults(func=cmd_report_failure)
+
+    p_mc = sub.add_parser("metacognition", help="Inspect Zero-LLM deterministic metacognition signals")
+    p_mc.add_argument("--hub", default=None)
+    p_mc.set_defaults(func=cmd_metacognition)
 
     p_ho = sub.add_parser("handoff", help="Publish Handoff / Obstacle / Negative Certificate")
     p_ho.add_argument("--track", required=True)
@@ -334,6 +409,10 @@ def main() -> int:
     p_sub.add_argument("--type-sig", default="")
     p_sub.add_argument("--cites", default="", help="Comma-separated upstream FQNs cited in this proof")
     p_sub.add_argument("--compact", action="store_true")
+    p_sub.add_argument("--disproof", action="store_true", help="Flag formal disproof on allow_disproof frontier (e.g. T3-A M4)")
+    p_sub.add_argument("--lease-id", default=None)
+    p_sub.add_argument("--lease-epoch", type=int, default=None)
+    p_sub.add_argument("--submission-id", default=None, help="Idempotent write-back key")
     p_sub.add_argument("--skip-playground", action="store_true")
     p_sub.add_argument("--agent", default=None)
     p_sub.add_argument("--hub", default=None)

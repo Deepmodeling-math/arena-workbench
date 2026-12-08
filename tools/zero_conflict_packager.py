@@ -23,6 +23,10 @@ ROOT_MODULES = {
     "t0-ekr": "T0EKR",
     "t1-goldbach": "T1Goldbach",
     "t2-crypto": "T2Crypto",
+    "t3-qinfo-zauner": "T3Zauner",
+    "t3-apn-walsh": "T3APN",
+    "t4-pubkey-ecc": "T4PubKey",
+    "t5-sym-zk": "T5SymZK",
 }
 
 

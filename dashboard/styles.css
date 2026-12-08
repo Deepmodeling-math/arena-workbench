@@ -728,8 +728,38 @@ p { margin: 0; }
 
 .spec-audit-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 12px;
+}
+
+.actors-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 6px;
+}
+
+.spotlight-box {
+  margin-top: 6px;
+  padding: 7px 9px;
+  border-radius: 7px;
+  border: 1px dashed rgba(251, 191, 36, 0.48);
+  background: rgba(251, 191, 36, 0.06);
+  font-size: 11.5px;
+  color: #fde68a;
+  word-break: break-word;
+}
+
+.compiler-err-box {
+  margin-top: 6px;
+  padding: 7px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(248, 113, 113, 0.42);
+  background: rgba(248, 113, 113, 0.08);
+  font-size: 11.5px;
+  color: #fecaca;
+  font-family: var(--mono);
+  word-break: break-word;
 }
 
 .audit-tile {

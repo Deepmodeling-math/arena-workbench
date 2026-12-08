@@ -1,0 +1,155 @@
+{
+  "schema_version": "obstruction-map-v1",
+  "track_id": "t3-apn-walsh",
+  "generated_at": "2026-12-08T15:57:45Z",
+  "review_status": "AUTO_MINED",
+  "hypothesis_axes": {
+    "x_axis": {
+      "name": "APN Construction Paradigm",
+      "name_zh": "二次 APN 构造与搜索范式",
+      "values": [
+        "Gold-Power-EA",
+        "QAM-Matrix-SAT",
+        "Bivariate-Switching",
+        "Symmetry-Group-Orbit"
+      ]
+    },
+    "y_axis": {
+      "name": "Spectrum Regime",
+      "name_zh": "Walsh 谱型层级",
+      "values": [
+        "n6-NonClassical",
+        "n8-Known-NonClassical",
+        "n8-Open-i-le-12"
+      ]
+    },
+    "cells": [
+      {
+        "cell_id": "T3B-C1",
+        "x": "Gold-Power-EA",
+        "y": "n6-NonClassical",
+        "label": "Affine/EA Perturbations of Gold x³ (Classical Trap — Dead End)",
+        "label_zh": "Gold 幂函数 x³ 的仿射/EA 扰动（谱型锁定经典 [0^42, 2^21]，死路）",
+        "novelty_priority": "low",
+        "known_dead_end": true
+      },
+      {
+        "cell_id": "T3B-C2",
+        "x": "QAM-Matrix-SAT",
+        "y": "n6-NonClassical",
+        "label": "Quadratic APN Matrix (QAM) / SAT Non-Classical n=6 Search (T1)",
+        "label_zh": "二次 APN 矩阵（QAM）/ SAT 求解 n=6 非经典谱 [0^46, 2^16, 4^1]（T1）",
+        "novelty_priority": "high",
+        "known_dead_end": false
+      },
+      {
+        "cell_id": "T3B-C3",
+        "x": "Bivariate-Switching",
+        "y": "n8-Known-NonClassical",
+        "label": "Bivariate / Switching Constructions for n=8 (T2, T3)",
+        "label_zh": "二元构造与切换法生成 n=8 已知非经典谱 i∈{13..16}（T2, T3）",
+        "novelty_priority": "high",
+        "known_dead_end": false
+      },
+      {
+        "cell_id": "T3B-C4",
+        "x": "Symmetry-Group-Orbit",
+        "y": "n8-Open-i-le-12",
+        "label": "Orbit-Reduced Algebraic Search for Open Problem 6.1 i≤12 (T4)",
+        "label_zh": "对称群轨道约化搜索开放问题 6.1（n=8, i∈{1..12} 前沿）",
+        "novelty_priority": "frontier",
+        "known_dead_end": false
+      }
+    ]
+  },
+  "obstructions": [
+    {
+      "obs_id": "OBS-T3B-01",
+      "target_nodes": [
+        "T1",
+        "T2"
+      ],
+      "title": "Gold x³ Classical Spectrum Lock vs T1 Non-Classical Target [0^46, 2^16, 4^1]",
+      "title_zh": "Gold x³ 经典谱型锁定（[0^42, 2^21] ≠ T1 目标非经典谱 [0^46, 2^16, 4^1]）",
+      "severity": "sharpness",
+      "naive_approach": "Submit F(x) = x^3 over F_{2^6} (or any EA/CCZ-equivalent affine tweak) for T1.",
+      "naive_approach_zh": "对 T1 直接提交 𝔽₂⁶ 上的 Gold 函数 F(x) = x³ 或其任意仿射/线性扰动。",
+      "failure_mechanism": "Exact integer FWHT verifies F(x)=x^3 mod (x^6+x+1) is APN (δ=2) with classical amplitude spectrum [(0, 42), (2, 21)] (42 bent + 21 semi-bent components, zero 4-amplitude components). T1 strictly requires non-classical [(0, 46), (2, 16), (4, 1)]!",
+      "failure_mechanism_zh": "零浮点整数 FWHT 精确验证 F(x)=x³ 虽满足 δ=2，但 Walsh 振幅分布恒为经典谱 [0^42, 2^21]（含 0 个振幅 4 分量），严格不满足 T1 所需的非经典谱 [0^46, 2^16, 4^1]。",
+      "bypass_requirement": "T1 witness must break out of the Gold CCZ class (e.g. Dillon/Browning-Dillon-McQuistan-Wolfe hexanomial or QAM SAT search) and output an exact 64-int truth table in witness.json.",
+      "bypass_requirement_zh": "T1 必须跳出 Gold 的 CCZ 等价类（如 Dillon 非经典构造或 QAM 矩阵 SAT 搜索），产出精确 64 项整数真值表并经整数 FWHT 验真。",
+      "executable_witness": {
+        "kind": "counterexample",
+        "verified": true,
+        "repro_command": "python3 -m tools.obstruction_miner --track t3-apn-walsh",
+        "summary": "F_2^6 Gold x^3 verified: delta=2, classical spectrum=[(0, 42), (2, 21)] != T1 target [(0,46),(2,16),(4,1)]",
+        "metrics": {
+          "n": 6,
+          "poly_hex": "0x43",
+          "gold_delta": 2,
+          "gold_spectrum": [
+            [
+              0,
+              42
+            ],
+            [
+              2,
+              21
+            ]
+          ],
+          "t1_target_spectrum": [
+            [
+              0,
+              46
+            ],
+            [
+              2,
+              16
+            ],
+            [
+              4,
+              1
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "obs_id": "OBS-T3B-02",
+      "target_nodes": [
+        "T1",
+        "T3",
+        "T4"
+      ],
+      "title": "EA/CCZ Invariance Trap & Zero-Float Integer FWHT Requirement",
+      "title_zh": "EA/CCZ 等价不变量陷阱与零浮点整数 FWHT 铁律",
+      "severity": "blocker",
+      "naive_approach": "Search by adding linear terms L(x)+c to known Gold APN maps, or score spectra with floating-point FFT.",
+      "naive_approach_zh": "试图通过在已知 Gold APN 上叠加线性项 L(x)+c 寻找新谱型，或使用浮点 FFT 近似检验 Walsh 谱。",
+      "failure_mechanism": "EA-equivalence F'(x) = F(x) ⊕ L(x) ⊕ c leaves both δ(F)=2 and the multiset of component Walsh amplitudes 100% invariant (verified on F_{2^6}: [(0,42),(2,21)] unchanged). Floating-point FFT introduces rounding drift forbidden by Track B exact_algebra.py.",
+      "failure_mechanism_zh": "EA/CCZ 等价变换严格保持 δ=2 与 Walsh 振幅多重集不变（实测 F(x)⊕x⊕0x2A 仍精确为 [(0,42),(2,21)]）；必须改变二次项双线性导数核秩并用纯整数 FWHT 验证。",
+      "bypass_requirement": "Route must mutate quadratic monomials (changing bilinear derivative kernel ranks across components) and verify every witness via exact integer FWHT + algebraic degree 2 ANF check.",
+      "bypass_requirement_zh": "探索路线必须直接优化二次项双线性导数核秩（如 QAM / 切换 / 对称轨道搜索），并全程使用零浮点整数 FWHT 与 ANF 代数次数校验。",
+      "executable_witness": {
+        "kind": "barrier_proof",
+        "verified": true,
+        "repro_command": "python3 -m tools.obstruction_miner --track t3-apn-walsh",
+        "summary": "EA-perturbed Gold(x)^x^0x2A: delta=2, spectrum=[(0, 42), (2, 21)] (100% identical to unperturbed Gold)",
+        "metrics": {
+          "ea_delta": 2,
+          "ea_spectrum": [
+            [
+              0,
+              42
+            ],
+            [
+              2,
+              21
+            ]
+          ],
+          "invariant_preserved": true
+        }
+      }
+    }
+  ]
+}

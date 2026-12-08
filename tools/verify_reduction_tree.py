@@ -52,7 +52,7 @@ FORBIDDEN_PROOF_TOKENS = {
 
 
 def canonical_roadmap_bindings_hash(roadmap_data: dict) -> str:
-    """Exact replica of verify_pr.py's immutable binding hash for compatibility guarantees."""
+    """Exact replica of verify_pr.py's immutable binding hash (ignoring live graph-only blueprint_decomp nodes)."""
     immutable = {
         "repo": roadmap_data.get("repo"),
         "lean_toolchain": roadmap_data.get("lean_toolchain"),
@@ -65,7 +65,55 @@ def canonical_roadmap_bindings_hash(roadmap_data: dict) -> str:
                 "bindings": m.get("bindings", []),
             }
             for m in roadmap_data.get("milestones", [])
+            if not m.get("blueprint_decomp")
         ],
+    }
+    payload = json.dumps(immutable, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def canonical_roadmap_bindings_hash_frontier(roadmap_data: dict) -> str:
+    """
+    Exact replica of Track A Frontier-Dominated verify_pr.py hash (e.g. t3-qinfo-zauner),
+    locking tier_id, weight, depends_on, allow_disproof, disproof_decl, dominates_all.
+    """
+    immutable_milestones = []
+    for m in roadmap_data.get("milestones", []):
+        if m.get("blueprint_decomp"):
+            continue
+        norm_bindings = []
+        for b in m.get("bindings", []):
+            norm_bindings.append(
+                {
+                    "target_prop": b.get("target_prop"),
+                    "proof_decl": b.get("proof_decl"),
+                    "proof_aliases": b.get("proof_aliases", []),
+                    "allow_disproof": bool(b.get("allow_disproof", m.get("allow_disproof", False))),
+                    "disproof_decl": b.get("disproof_decl", m.get("disproof_decl")),
+                    "disproof_aliases": b.get("disproof_aliases", []),
+                    "dominates_all": bool(b.get("dominates_all", m.get("dominates_all", False))),
+                    "reduction_decls": b.get("reduction_decls", []),
+                }
+            )
+        immutable_milestones.append(
+            {
+                "id": m.get("id"),
+                "tier_id": m.get("tier_id"),
+                "weight": m.get("weight"),
+                "file": m.get("file"),
+                "depends_on": m.get("depends_on", []),
+                "declarations": m.get("declarations", []),
+                "allow_disproof": bool(m.get("allow_disproof", False)),
+                "disproof_decl": m.get("disproof_decl"),
+                "dominates_all": bool(m.get("dominates_all", False)),
+                "bindings": norm_bindings,
+            }
+        )
+    immutable = {
+        "repo": roadmap_data.get("repo"),
+        "lean_toolchain": roadmap_data.get("lean_toolchain"),
+        "spec_files": roadmap_data.get("spec_files", []),
+        "milestones": immutable_milestones,
     }
     payload = json.dumps(immutable, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(payload).hexdigest()
@@ -493,6 +541,146 @@ def evaluate_and_or_tree(roadmap: dict) -> dict[str, Any]:
         "strict_done": m_done,
         "strict_total": m_total,
         "weighted_progress": round((verified_weight / total_weight) if total_weight > 0 else 0.0, 4),
+    }
+
+
+def audit_reduction_hygiene(
+    roadmap: dict,
+    proof_sources: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    """
+    Deterministic Red-Team Reduction Hygiene Auditor (ProofMesh parity).
+
+    Checks structural anti-gaming / vacuity flaws across all milestones & subgoals:
+      - SINGLE_CHILD_SPLIT: reduction lists only 1 child (degenerate rename / pass-through)
+      - DUPLICATE_CHILD: reduction lists the same child Prop multiple times
+      - CHILD_EQUALS_PARENT: child Prop duplicates parent target_prop
+      - GLUE_UNUSED_CHILD: when `proof_sources` maps `decl -> Lean code`, checks that every
+        child hypothesis binder (`h1`, `h2`, ... or child short name) is referenced in the proof body
+      - DEPENDS_ON_CYCLE: cycle in milestone/subgoal depends_on graph
+    """
+    findings: list[dict[str, Any]] = []
+    sources = proof_sources or {}
+
+    milestones = roadmap.get("milestones", []) or []
+    subgoals = roadmap.get("subgoals", []) or []
+    all_nodes: list[tuple[dict, bool]] = [(m, True) for m in milestones] + [(s, False) for s in subgoals]
+    node_ids = {n["id"] for n, _ in all_nodes if isinstance(n, dict) and "id" in n}
+
+    # Cycle check on depends_on
+    dep_adj: dict[str, list[str]] = {nid: [] for nid in node_ids}
+    for n, _ in all_nodes:
+        nid = n.get("id")
+        if not nid:
+            continue
+        for d in n.get("depends_on", []) or []:
+            if d in dep_adj:
+                dep_adj[d].append(nid)
+    for cyc in detect_cycles(dep_adj):
+        findings.append({
+            "code": "DEPENDS_ON_CYCLE",
+            "severity": "error",
+            "node_id": cyc[0],
+            "detail": f"Dependency cycle detected: {' → '.join(cyc)}",
+        })
+
+    for node, is_ms in all_nodes:
+        nid = node.get("id", "?")
+        default_target = ""
+        if is_ms:
+            bs = node.get("bindings", []) or []
+            if bs and isinstance(bs[0], dict):
+                default_target = (bs[0].get("target_prop") or "").strip()
+        else:
+            default_target = (node.get("target_prop") or "").strip()
+
+        for r_idx, route in enumerate(node.get("reductions", []) or []):
+            if not isinstance(route, dict):
+                continue
+            rid = route.get("route_id") or f"{nid}::route-{r_idx + 1}"
+            decl = (route.get("decl") or "").strip()
+            target_prop = (route.get("target_prop") or default_target).strip()
+            target_short = target_prop.rsplit(".", 1)[-1] if CHILD_IDENT_RE.match(target_prop) else ""
+            children = [str(c).strip() for c in (route.get("children") or []) if str(c).strip()]
+
+            if len(children) == 1:
+                findings.append({
+                    "code": "SINGLE_CHILD_SPLIT",
+                    "severity": "warning",
+                    "node_id": nid,
+                    "route_id": rid,
+                    "decl": decl,
+                    "detail": f"Reduction `{decl}` splits `{nid}` into only 1 child (`{children[0]}`): degenerate single-child split.",
+                })
+
+            seen: set[str] = set()
+            for c in children:
+                if c in seen:
+                    findings.append({
+                        "code": "DUPLICATE_CHILD",
+                        "severity": "error",
+                        "node_id": nid,
+                        "route_id": rid,
+                        "decl": decl,
+                        "detail": f"Reduction `{decl}` lists duplicate child `{c}`.",
+                    })
+                seen.add(c)
+                c_short = c.rsplit(".", 1)[-1] if CHILD_IDENT_RE.match(c) else c
+                if target_prop and (c == target_prop or (target_short and c_short == target_short)):
+                    findings.append({
+                        "code": "CHILD_EQUALS_PARENT",
+                        "severity": "error",
+                        "node_id": nid,
+                        "route_id": rid,
+                        "decl": decl,
+                        "detail": f"Reduction `{decl}` child `{c}` matches parent target `{target_prop}`.",
+                    })
+
+            # Glue body unused-child inspection when Lean source is supplied
+            src = sources.get(decl) or sources.get(decl.rsplit(".", 1)[-1])
+            if src and children:
+                # Split signature and proof body at first `:=`
+                parts = src.split(":=", 1)
+                if len(parts) == 2:
+                    sig, body = parts[0], parts[1]
+                    # Extract named binders `(hName : ChildProp)` from signature OR `fun h1 h2 => body`
+                    binder_pairs = re.findall(r"\(\s*([A-Za-z_][A-Za-z0-9_']*)\s*:\s*([^)]+)\)", sig)
+                    used_by_binder = False
+                    for bname, btype in binder_pairs:
+                        if any(c in btype or c.rsplit(".", 1)[-1] in btype for c in children):
+                            used_by_binder = True
+                            if bname == "_" or not re.search(rf"\b{re.escape(bname)}\b", body):
+                                findings.append({
+                                    "code": "GLUE_UNUSED_CHILD",
+                                    "severity": "error",
+                                    "node_id": nid,
+                                    "route_id": rid,
+                                    "decl": decl,
+                                    "detail": f"Glue proof `{decl}` never uses child hypothesis binder `{bname}` ({btype.strip()}) in its proof body.",
+                                })
+                    if not used_by_binder:
+                        # Check `fun h1 h2 => ...` style
+                        fun_m = re.match(r"\s*fun\s+([^=]+)=>(.*)", body, flags=re.DOTALL)
+                        if fun_m:
+                            fparams = [p for p in re.split(r"\s+", fun_m.group(1).strip()) if p]
+                            fbody = fun_m.group(2)
+                            for idx_p, pname in enumerate(fparams[: len(children)]):
+                                if pname == "_" or not re.search(rf"\b{re.escape(pname)}\b", fbody):
+                                    findings.append({
+                                        "code": "GLUE_UNUSED_CHILD",
+                                        "severity": "error",
+                                        "node_id": nid,
+                                        "route_id": rid,
+                                        "decl": decl,
+                                        "detail": f"Glue proof `{decl}` lambda parameter `{pname}` for child #{idx_p + 1} (`{children[idx_p]}`) is unused in body.",
+                                    })
+
+    error_count = sum(1 for f in findings if f["severity"] == "error")
+    return {
+        "ok": error_count == 0,
+        "error_count": error_count,
+        "warning_count": len(findings) - error_count,
+        "findings": findings,
     }
 
 

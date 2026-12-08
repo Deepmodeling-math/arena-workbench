@@ -35,6 +35,7 @@ from urllib.parse import parse_qs, urlparse
 
 from .arena_v2 import build_arena_v2_payload, fetch_live_arena
 from .hub_store import ArenaHubStore
+from .mcp_endpoint import handle_mcp_jsonrpc
 
 WORKBENCH_ROOT = Path(__file__).resolve().parent.parent
 WORKSPACE_ROOT = WORKBENCH_ROOT.parent
@@ -163,6 +164,19 @@ class ArenaHandler(SimpleHTTPRequestHandler):
             self._send_json({"leaderboard": hub.get_snapshot().get("royalty_leaderboard", [])})
             return
 
+        if parsed.path == "/api/hub/metacognition":
+            self._send_json(hub.get_metacognition_signals())
+            return
+
+        if parsed.path == "/api/hub/negative-cache":
+            track = qs.get("track", [None])[0]
+            node = qs.get("node", [None])[0]
+            if track and node:
+                self._send_json({"entries": hub.get_negative_cache_top4(track, node)})
+            else:
+                self._send_json({"entries": hub.get_snapshot().get("negative_cache", [])})
+            return
+
         super().do_GET()
 
     def do_POST(self) -> None:
@@ -172,6 +186,16 @@ class ArenaHandler(SimpleHTTPRequestHandler):
             body = self._read_json_body()
         except Exception as exc:
             self._send_json({"ok": False, "error": f"Invalid JSON body: {exc}"}, HTTPStatus.BAD_REQUEST)
+            return
+
+        if parsed.path == "/mcp":
+            resp_obj, code = handle_mcp_jsonrpc(hub, body)
+            if resp_obj is None:
+                self.send_response(code)
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.end_headers()
+            else:
+                self._send_json(resp_obj, code)
             return
 
         if parsed.path == "/api/hub/claim":
@@ -185,7 +209,7 @@ class ArenaHandler(SimpleHTTPRequestHandler):
                 role=body.get("role", "formalizer"),
                 route_id=body.get("route_id"),
                 branch=body.get("branch"),
-                lease_minutes=int(body.get("lease_minutes", 15)),
+                lease_minutes=int(body.get("lease_minutes", 25)),
             )
             self._send_json(res, HTTPStatus.OK if res.get("ok") else HTTPStatus.CONFLICT)
             return
@@ -193,13 +217,15 @@ class ArenaHandler(SimpleHTTPRequestHandler):
         if parsed.path == "/api/hub/renew":
             res = hub.renew_lease(
                 lease_id=body["lease_id"],
+                lease_epoch=body.get("lease_epoch"),
                 crux_progress_delta=float(body.get("crux_progress_delta", 0.0)),
                 weaker_reduction_submitted=bool(body.get("weaker_reduction_submitted", False)),
                 negative_certificate_submitted=bool(body.get("negative_certificate_submitted", False)),
                 tokens_spent_k=float(body.get("tokens_spent_k", 40.0)),
-                lease_minutes=int(body.get("lease_minutes", 15)),
+                lease_minutes=int(body.get("lease_minutes", 25)),
             )
-            self._send_json(res)
+            status = int(res.get("http_status") or (200 if res.get("ok") else 409))
+            self._send_json(res, status)
             return
 
         if parsed.path == "/api/hub/release":
@@ -209,6 +235,35 @@ class ArenaHandler(SimpleHTTPRequestHandler):
 
         if parsed.path == "/api/hub/lemmas":
             res = hub.register_verified_lemma(body)
+            status = int(res.get("http_status") or (200 if res.get("ok") else 409))
+            self._send_json(res, status)
+            return
+
+        if parsed.path == "/api/hub/skeleton":
+            res = hub.submit_skeleton(
+                track_id=body["track_id"],
+                parent_node_id=body["parent_node_id"],
+                author=body.get("author") or "anonymous",
+                model=body.get("model", ""),
+                glue_code=body.get("glue_code", ""),
+                holes=body.get("holes") or [],
+                keep_hole=body.get("keep_hole"),
+            )
+            self._send_json(res, HTTPStatus.OK if res.get("ok") else HTTPStatus.UNPROCESSABLE_ENTITY)
+            return
+
+        if parsed.path == "/api/hub/failure":
+            res = hub.report_failure(
+                track_id=body["track_id"],
+                node_id=body["node_id"],
+                member=body.get("member") or body.get("agent") or "anonymous",
+                model=body.get("model", ""),
+                failure_class=body.get("failure_class") or "LOCAL_STUCK",
+                strategy_fingerprint=body.get("strategy_fingerprint") or "default",
+                compiler_verified_error=body.get("compiler_verified_error", ""),
+                agent_hypothesis=body.get("agent_hypothesis", ""),
+                compile_ms=int(body.get("compile_ms", 0)),
+            )
             self._send_json(res)
             return
 

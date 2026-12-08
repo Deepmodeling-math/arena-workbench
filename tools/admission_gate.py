@@ -63,11 +63,41 @@ EXECUTABLE_INVARIANT_VERDICTS: dict[str, dict[str, dict[str, str]]] = {
             "reason_zh": "在反例 A=I₂, q=3, B=2 上 (B+1)^m = q^n = 9 恰有 0 解，未严格使用 `<` 的路线必然无效。",
         },
     },
+    "t3-qinfo-zauner": {
+        "basis_aligned_real_fiducial": {
+            "detector": "OVER_STRONG_DETECTOR",
+            "obs_id": "OBS-T3A-01",
+            "reason": "Refuted on d=2: any real unit vector in C^2 has <psi|XZ|psi>=0 identically, failing uniform overlap 1/3.",
+            "reason_zh": "在 d=2 上被证伪：任意实单位向量均满足 ⟨ψ|XZ|ψ⟩ = 0，无法达到均匀重叠 1/3。",
+        },
+        "uniform_superposition_d3": {
+            "detector": "OVER_STRONG_DETECTOR",
+            "obs_id": "OBS-T3A-02",
+            "reason": "Refuted on d=3: uniform state (1,1,1)/sqrt(3) has overlaps {0, 1} instead of 1/4.",
+            "reason_zh": "在 d=3 上被证伪：均匀叠加态重叠为 {0, 1} 而非 1/4。",
+        },
+    },
+    "t3-apn-walsh": {
+        "affine_perturb_gold_cube": {
+            "detector": "BARRIER_SENSITIVITY_DETECTOR",
+            "obs_id": "OBS-T3B-02",
+            "reason": "Refuted by EA/CCZ invariance: Gold(x)^L(x)^c preserves exact classical spectrum [(0,42),(2,21)] on F_{2^6} and can never reach non-classical targets.",
+            "reason_zh": "受 EA/CCZ 等价不变量阻断：Gold(x)⊕L(x)⊕c 恒保持经典谱 [0^42, 2^21]，不可能到达非经典或 i≤12 目标谱。",
+        },
+        "float_fft_walsh_spectrum": {
+            "detector": "OVER_STRONG_DETECTOR",
+            "obs_id": "OBS-T3B-02",
+            "reason": "Track B forbids floating-point FFT; all witnesses must pass zero-float exact integer FWHT.",
+            "reason_zh": "Track B 严禁浮点 FFT，所有见证必须通过零浮点纯整数 FWHT 检验。",
+        },
+    },
 }
 
 SHARPNESS_REQUIRED_NODES = {
     "t0-ekr": {"M3", "M5"},
     "t2-crypto": {"M3", "M5"},
+    "t3-qinfo-zauner": {"M1", "M4"},
+    "t3-apn-walsh": {"T1", "T4"},
 }
 
 

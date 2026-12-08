@@ -1,0 +1,140 @@
+{
+  "schema_version": "obstruction-map-v1",
+  "track_id": "t3-qinfo-zauner",
+  "generated_at": "2026-12-08T15:57:45Z",
+  "review_status": "AUTO_MINED",
+  "hypothesis_axes": {
+    "x_axis": {
+      "name": "Quantum Frame / Algebraic Paradigm",
+      "name_zh": "量子框架与代数数论范式",
+      "values": [
+        "Explicit-Bloch-Fiducial",
+        "Frame-Welch-Tight",
+        "Clifford-Zauner-Symmetry",
+        "RayClass-StarkUnits"
+      ]
+    },
+    "y_axis": {
+      "name": "Target Dimension Scope",
+      "name_zh": "目标维度层级",
+      "values": [
+        "Fixed-Small-d",
+        "All-d-Characterization",
+        "Frontier-ProofOrDisproof"
+      ]
+    },
+    "cells": [
+      {
+        "cell_id": "T3A-C1",
+        "x": "Explicit-Bloch-Fiducial",
+        "y": "Fixed-Small-d",
+        "label": "Exact Complex Bloch Fiducial for d=2 (M1)",
+        "label_zh": "d=2 复相位 Bloch 基准态（M1 精确验证）",
+        "novelty_priority": "medium",
+        "known_dead_end": false
+      },
+      {
+        "cell_id": "T3A-C2",
+        "x": "Frame-Welch-Tight",
+        "y": "All-d-Characterization",
+        "label": "Bos–Waldron Necessity & Sufficiency via DFT/Parseval (M2, M3)",
+        "label_zh": "Bos–Waldron 重叠特征充要性（M2, M3 通用框架）",
+        "novelty_priority": "high",
+        "known_dead_end": false
+      },
+      {
+        "cell_id": "T3A-C3",
+        "x": "Clifford-Zauner-Symmetry",
+        "y": "Fixed-Small-d",
+        "label": "Real-Only Basis-Aligned Fiducial Sketch (Dead End)",
+        "label_zh": "实数/基对齐基准态草图（d=2 已证伪死路）",
+        "novelty_priority": "low",
+        "known_dead_end": true
+      },
+      {
+        "cell_id": "T3A-C4",
+        "x": "RayClass-StarkUnits",
+        "y": "Frontier-ProofOrDisproof",
+        "label": "Stark Units / Ray Class Fields & Zauner Open (M4 Proof or Disproof)",
+        "label_zh": "Stark 单位 / 射线类域或反例证伪（M4 前沿主导）",
+        "novelty_priority": "frontier",
+        "known_dead_end": false
+      }
+    ]
+  },
+  "obstructions": [
+    {
+      "obs_id": "OBS-T3A-01",
+      "target_nodes": [
+        "M1",
+        "M2"
+      ],
+      "title": "Real-Vector & Basis-State Trap on d=2 Weyl–Heisenberg SIC",
+      "title_zh": "d=2 实向量与计算基陷阱（|<ψ|XZ|ψ>|² 恒为 0，必须引入复相位 e^{iπ/4}）",
+      "severity": "sharpness",
+      "naive_approach": "Attempt to build a d=2 WH-SIC fiducial using real amplitudes (cos α, sin α) or computational basis |0⟩.",
+      "naive_approach_zh": "试图仅用实振幅向量 (cos α, sin α) 或计算基 |0⟩ 构造 d=2 的 Weyl–Heisenberg SIC 基准态。",
+      "failure_mechanism": "For any real unit vector in ℂ², ⟨ψ|XZ|ψ⟩ = 0 identically (since XZ = -iY is skew-symmetric), so overlaps hit {0, ...} instead of uniform 1/3. Only complex phase (cos(θ/2), e^{iπ/4}sin(θ/2)) with cos θ = 1/√3 achieves exact 1/3 for all 3 non-identity Pauli displacements.",
+      "failure_mechanism_zh": "对任意实单位向量，⟨ψ|XZ|ψ⟩ 恒为 0（无法达到 1/3）；计算基 |0⟩ 的重叠集合为 {0, 1}。必须取复相位 (cos(θ/2), e^{iπ/4}sin(θ/2))（cos θ = 1/√3）才使全部 3 个非平凡位移重叠严格等于 1/3。",
+      "bypass_requirement": "M1 must explicitly construct a complex-phase fiducial (e.g. Bloch vector (1,1,1)/√3) and prove exact algebraic equality |⟨ψ|D_{a,b}|ψ⟩|² = 1/3 without floating-point approximations.",
+      "bypass_requirement_zh": "M1 必须显式构造带非平凡复相位的基准态（对应 Bloch 球面 (1,1,1)/√3），并纯代数证出 |⟨ψ|D_{a,b}|ψ⟩|² = 1/3。",
+      "executable_witness": {
+        "kind": "counterexample",
+        "verified": true,
+        "repro_command": "python3 -m tools.obstruction_miner --track t3-qinfo-zauner",
+        "summary": "d=2 complex fiducial overlaps=[0.3333333333] (exact 1/3); real vector overlaps=[0.0, 0.3333333333, 0.6666666667] (0 on XZ); |0> overlaps=[0.0, 1.0]",
+        "metrics": {
+          "d": 2,
+          "sic_target": 0.333333,
+          "complex_fiducial_overlaps": [
+            0.3333333333
+          ],
+          "real_vector_overlaps": [
+            0.0,
+            0.3333333333,
+            0.6666666667
+          ],
+          "ket0_overlaps": [
+            0.0,
+            1.0
+          ]
+        }
+      }
+    },
+    {
+      "obs_id": "OBS-T3A-02",
+      "target_nodes": [
+        "M2",
+        "M3",
+        "M4"
+      ],
+      "title": "Bos–Waldron Frame Necessity/Sufficiency vs Zauner Proof-or-Disproof Symmetry",
+      "title_zh": "d=3 Hesse 基准态基准与 M4 双边胜出对称性（允许证明或证伪）",
+      "severity": "blocker",
+      "naive_approach": "Use uniform superposition (1,1,1)/√3 for d=3 or assume M4 only accepts an existence proof.",
+      "naive_approach_zh": "误用均匀叠加态 (1,1,1)/√3 构造 d=3 SIC，或忽略 M4 支持 `allow_disproof: true`（反例证伪同样拿满分且主导全赛道）。",
+      "failure_mechanism": "For d=3, uniform (1,1,1)/√3 yields overlaps {0.0, 1.0} (fails 1/4), while Hesse fiducial (0, 1/√2, -1/√2) hits exact 1/4 for all 8 non-identity shifts. For M4, `tier4_zauner_open_disproof` (`¬ wh_sic_zauner_conjecture_stmt`) earns equal full frontier-dominance credit.",
+      "failure_mechanism_zh": "d=3 均匀叠加态重叠退化为 {0, 1}，而 Hesse 态 (0, 1/√2, -1/√2) 精确达到全 1/4；且 M4 明确配置 allow_disproof=true 与 dominates_all=true，严格证伪某维度不存在 WH-SIC 等价于完整攻克前沿。",
+      "bypass_requirement": "M2/M3 routes should formalize the 2D discrete Fourier / frame-potential Welch bound over Fin d; M4 L3/L4 explorers may pursue either Stark-unit constructions OR a finite-dimension obstruction disproof.",
+      "bypass_requirement_zh": "M2/M3 路线应围绕 Fin d 上二维离散傅里叶变换与 Welch 框架势展开；M4 支持“射线类域构造”与“特定维度不存在性反证”双轨探索。",
+      "executable_witness": {
+        "kind": "extremal_positive",
+        "verified": true,
+        "repro_command": "python3 -m tools.obstruction_miner --track t3-qinfo-zauner",
+        "summary": "d=3 Hesse fiducial overlaps=[0.25] (exact 1/4); naive uniform overlaps=[0.0, 1.0]",
+        "metrics": {
+          "d": 3,
+          "hesse_overlaps": [
+            0.25
+          ],
+          "uniform_overlaps": [
+            0.0,
+            1.0
+          ],
+          "m4_allow_disproof": true,
+          "m4_dominates_all": true
+        }
+      }
+    }
+  ]
+}

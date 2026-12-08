@@ -1,0 +1,284 @@
+{
+  "schema_version": "roadmap-v2",
+  "track_id": "t3-qinfo-zauner",
+  "spec_version": {
+    "baseline_commit": "2cae4af",
+    "paper_url": "https://arxiv.org/abs/2405.14123",
+    "boundary_regressions": [
+      {
+        "id": "T3A-REG-1",
+        "summary": "d=2 complex Bloch fiducial (cos(θ/2), e^{iπ/4}sin(θ/2)) achieves exact 1/3 overlap on all 3 non-identity Pauli displacements, whereas real unit vectors hit 0 on XZ.",
+        "parameters": "d = 2, cos θ = 1/√3",
+        "expected": "positive",
+        "reference": "OBS-T3A-01 (verified by obstruction_miner.py)"
+      },
+      {
+        "id": "T3A-REG-2",
+        "summary": "d=3 Hesse SIC fiducial (0, 1/√2, -1/√2) hits exact 1/4 for all 8 shifts, while uniform state (1,1,1)/√3 degenerates to {0, 1}.",
+        "parameters": "d = 3, Hesse fiducial",
+        "expected": "positive",
+        "reference": "OBS-T3A-02"
+      },
+      {
+        "id": "T3A-REG-3",
+        "summary": "M4 allows either a full proof OR a formal disproof (`allow_disproof: true`, `dominates_all: true`) earning equal full frontier bounty.",
+        "parameters": "M4 Zauner Open (d >= 2)",
+        "expected": "boundary",
+        "reference": "T3Zauner/Spec.lean"
+      }
+    ]
+  },
+  "track_audit": {
+    "summary_en": "Track A (Lean 4) uses a 4-tier Frontier-Dominated architecture: M1 (d=2 qubit fiducial) is an accessible L1/L2 entry, M2/M3 formalize Bos–Waldron necessity & sufficiency for all d >= 1, and M4 (Zauner's Conjecture) grants full track dominance for EITHER a proof OR a disproof.",
+    "summary_zh": "Track A（Lean 4）采用 4 阶前沿主导架构：M1（d=2 量子比特基准态）可由 L1/L2 直接攻克；M2/M3 形式化一般维度 Bos–Waldron 充要条件；M4（Zauner 猜想）支持“证明或证伪双边等额赏金”并具备全赛道主导权。",
+    "key_bottleneck": "M4"
+  },
+  "milestone_overlays": [
+    {
+      "id": "M1",
+      "title_zh": "d = 2 量子比特 Weyl–Heisenberg SIC 基准态",
+      "difficulty": "easy",
+      "tier": "L1",
+      "weight": 15,
+      "max_concurrent_claims": 3,
+      "paradigm_axis": { "x": "Explicit-Bloch-Fiducial", "y": "Fixed-Small-d" },
+      "paper_ref": "Tier 1 · Qubit SIC",
+      "math_summary": "Construct an explicit unit vector ψ ∈ ℂ² whose Weyl–Heisenberg orbit satisfies |⟨ψ|D_{a,b}|ψ⟩|² = 1/3 for all (a,b) ≠ (0,0).",
+      "math_summary_zh": "显式构造 ℂ² 中单位复向量 ψ（需带复相位 e^{iπ/4}），使全部 3 个非平凡 Pauli 位移重叠精确等于 1/3。",
+      "reductions": [
+        {
+          "route_id": "T3A-M1-bloch",
+          "label": "Route A: Exact Complex Bloch Vector (1,1,1)/√3",
+          "label_zh": "路线 A：精确复相位 Bloch 向量 (1,1,1)/√3",
+          "decl": "T3Zauner.Proofs.M1_reduce",
+          "target_prop": "T3Zauner.wh_sic_d2_stmt",
+          "paradigm_axis": { "x": "Explicit-Bloch-Fiducial", "y": "Fixed-Small-d" },
+          "target_obstructions": ["OBS-T3A-01"],
+          "crux_subgoal_id": "M1.1",
+          "branch_state": "ADMITTED",
+          "children": [
+            "T3Zauner.Proofs.M1_ComplexFiducialNormProp",
+            "T3Zauner.Proofs.M1_PauliOverlapThirdProp"
+          ],
+          "child_ids": ["M1.1", "M1.2"],
+          "status": "PROPOSED",
+          "notes_zh": "避开实数陷阱（OBS-T3A-01），拆分为归一化与 3 个非平凡 Pauli 位移重叠检验。"
+        }
+      ]
+    },
+    {
+      "id": "M2",
+      "title_zh": "Bos–Waldron 定理 2.1 必要性（任意维度 d ≥ 1）",
+      "difficulty": "medium",
+      "tier": "L2",
+      "weight": 20,
+      "max_concurrent_claims": 3,
+      "paradigm_axis": { "x": "Frame-Welch-Tight", "y": "All-d-Characterization" },
+      "paper_ref": "Bos–Waldron Thm 2.1 (Necessity)",
+      "math_summary": "Prove that every Weyl–Heisenberg SIC fiducial satisfies the Bos–Waldron DFT / autocorrelation overlap identity.",
+      "math_summary_zh": "证明任意 d 维 WH-SIC 基准态必然满足 Bos–Waldron 重叠自相关恒等式。",
+      "reductions": [
+        {
+          "route_id": "T3A-M2-parseval",
+          "label": "Route A: 2D Finite DFT & Frame-Potential Welch Equality",
+          "label_zh": "路线 A：二维有限 DFT 与框架势 Welch 等式",
+          "decl": "T3Zauner.Proofs.M2_reduce",
+          "target_prop": "T3Zauner.wh_sic_bos_waldron_necessity_stmt",
+          "paradigm_axis": { "x": "Frame-Welch-Tight", "y": "All-d-Characterization" },
+          "target_obstructions": ["OBS-T3A-02"],
+          "crux_subgoal_id": "M2.1",
+          "branch_state": "ADMITTED",
+          "children": [
+            "T3Zauner.Proofs.M2_WHCharOrthogonalityProp",
+            "T3Zauner.Proofs.M2_WelchFramePotentialEqProp"
+          ],
+          "child_ids": ["M2.1", "M2.2"],
+          "status": "PROPOSED",
+          "notes_zh": "围绕 Fin d 特征正交性与紧框架势下界闭合必要性。"
+        }
+      ]
+    },
+    {
+      "id": "M3",
+      "title_zh": "Bos–Waldron 定理 2.1 充分性（任意维度 d ≥ 1）",
+      "difficulty": "hard",
+      "tier": "L2",
+      "weight": 20,
+      "max_concurrent_claims": 3,
+      "paradigm_axis": { "x": "Frame-Welch-Tight", "y": "All-d-Characterization" },
+      "paper_ref": "Bos–Waldron Thm 2.1 (Sufficiency)",
+      "math_summary": "Prove the converse: any vector satisfying the Bos–Waldron autocorrelation condition generates a WH-SIC-POVM.",
+      "math_summary_zh": "证明充分性：满足 Bos–Waldron 重叠自相关条件的向量必生成 d² 等角 WH-SIC-POVM。",
+      "reductions": [
+        {
+          "route_id": "T3A-M3-invdft",
+          "label": "Route A: Inverse 2D DFT Reconstruction & Tight Frame Closure",
+          "label_zh": "路线 A：逆二维 DFT 重构与紧框架闭合",
+          "decl": "T3Zauner.Proofs.M3_reduce",
+          "target_prop": "T3Zauner.wh_sic_bos_waldron_sufficiency_stmt",
+          "paradigm_axis": { "x": "Frame-Welch-Tight", "y": "All-d-Characterization" },
+          "target_obstructions": ["OBS-T3A-02"],
+          "crux_subgoal_id": "M3.1",
+          "branch_state": "ADMITTED",
+          "children": [
+            "T3Zauner.Proofs.M3_InverseDFTAutocorrProp",
+            "T3Zauner.Proofs.M3_EquiangularFromTightProp"
+          ],
+          "child_ids": ["M3.1", "M3.2"],
+          "status": "PROPOSED",
+          "notes_zh": "逆傅里叶重构等角重叠并由紧框架恒等式闭合充分性。"
+        }
+      ]
+    },
+    {
+      "id": "M4",
+      "title_zh": "Zauner 猜想（任意有限维 d ≥ 2 · 证明或证伪双轨前沿）",
+      "difficulty": "frontier",
+      "tier": "L3",
+      "is_crux": true,
+      "weight": 45,
+      "max_concurrent_claims": 4,
+      "paradigm_axis": { "x": "RayClass-StarkUnits", "y": "Frontier-ProofOrDisproof" },
+      "paper_ref": "Zauner 1999 / Appleby–Flammia–McConnell–Yard",
+      "math_summary": "Open Frontier (allow_disproof=true, dominates_all=true): Prove ∀ d ≥ 2, a WH-SIC exists, OR exhibit a formal disproof for some d ≥ 2.",
+      "math_summary_zh": "开放前沿（支持证伪与全赛道主导）：对所有 d ≥ 2 构造 WH-SIC，或给出某维度 d ≥ 2 不存在性的形式化反证。",
+      "reductions": [
+        {
+          "route_id": "T3A-M4-stark",
+          "label": "Route A: Real Quadratic Stark Units & Zauner Symmetry",
+          "label_zh": "路线 A：实二次域 Stark 单位与 Zauner 3 阶对称子空间",
+          "decl": "T3Zauner.Proofs.M4_reduce",
+          "target_prop": "T3Zauner.wh_sic_zauner_conjecture_stmt",
+          "paradigm_axis": { "x": "RayClass-StarkUnits", "y": "Frontier-ProofOrDisproof" },
+          "target_obstructions": ["OBS-T3A-02"],
+          "crux_subgoal_id": "M4.1",
+          "branch_state": "ADMITTED",
+          "children": [
+            "T3Zauner.Proofs.M4_ZaunerOrder3SubspaceProp",
+            "T3Zauner.Proofs.M4_StarkUnitOverlapLiftProp"
+          ],
+          "child_ids": ["M4.1", "M4.2"],
+          "status": "PROPOSED",
+          "notes_zh": "将 Zauner 存在性归约至 Zauner 矩阵特征子空间与实二次射线类域 Stark 单位抬升。"
+        }
+      ]
+    }
+  ],
+  "subgoals": [
+    {
+      "id": "M1.1",
+      "parent_id": "M1",
+      "route_id": "T3A-M1-bloch",
+      "title": "Exact Complex Bloch Fiducial Normalization",
+      "title_zh": "d=2 复相位基准态归一化验证",
+      "target_prop": "T3Zauner.Proofs.M1_ComplexFiducialNormProp",
+      "tier": "L1",
+      "is_crux": true,
+      "weight": 8,
+      "max_concurrent_claims": 3,
+      "status": "OPEN"
+    },
+    {
+      "id": "M1.2",
+      "parent_id": "M1",
+      "route_id": "T3A-M1-bloch",
+      "title": "Exact 1/3 Overlap on X, Z, XZ Displacements",
+      "title_zh": "X / Z / XZ 位移精确 1/3 重叠闭合",
+      "target_prop": "T3Zauner.Proofs.M1_PauliOverlapThirdProp",
+      "tier": "L1",
+      "is_crux": false,
+      "weight": 7,
+      "max_concurrent_claims": 3,
+      "status": "OPEN"
+    },
+    {
+      "id": "M2.1",
+      "parent_id": "M2",
+      "route_id": "T3A-M2-parseval",
+      "title": "Weyl–Heisenberg Character Orthogonality on Fin d",
+      "title_zh": "Fin d 上 Weyl–Heisenberg 特征正交性",
+      "target_prop": "T3Zauner.Proofs.M2_WHCharOrthogonalityProp",
+      "tier": "L2",
+      "is_crux": true,
+      "weight": 11,
+      "max_concurrent_claims": 2,
+      "status": "OPEN"
+    },
+    {
+      "id": "M2.2",
+      "parent_id": "M2",
+      "route_id": "T3A-M2-parseval",
+      "title": "Welch Frame Potential Equality for WH-SIC",
+      "title_zh": "WH-SIC 紧框架势 Welch 下界等式",
+      "target_prop": "T3Zauner.Proofs.M2_WelchFramePotentialEqProp",
+      "tier": "L2",
+      "is_crux": false,
+      "weight": 9,
+      "max_concurrent_claims": 2,
+      "status": "OPEN"
+    },
+    {
+      "id": "M3.1",
+      "parent_id": "M3",
+      "route_id": "T3A-M3-invdft",
+      "title": "Inverse 2D DFT Overlap Reconstruction",
+      "title_zh": "逆二维 DFT 重叠自相关重构",
+      "target_prop": "T3Zauner.Proofs.M3_InverseDFTAutocorrProp",
+      "tier": "L2",
+      "is_crux": true,
+      "weight": 11,
+      "max_concurrent_claims": 2,
+      "status": "OPEN"
+    },
+    {
+      "id": "M3.2",
+      "parent_id": "M3",
+      "route_id": "T3A-M3-invdft",
+      "title": "Equiangularity from Tight Frame Autocorrelation",
+      "title_zh": "由紧框架自相关导出等角性",
+      "target_prop": "T3Zauner.Proofs.M3_EquiangularFromTightProp",
+      "tier": "L2",
+      "is_crux": false,
+      "weight": 9,
+      "max_concurrent_claims": 2,
+      "status": "OPEN"
+    },
+    {
+      "id": "M4.1",
+      "parent_id": "M4",
+      "route_id": "T3A-M4-stark",
+      "title": "Zauner Order-3 Symplectic Eigenspace Formalization",
+      "title_zh": "Zauner 3 阶辛对称特征子空间形式化",
+      "target_prop": "T3Zauner.Proofs.M4_ZaunerOrder3SubspaceProp",
+      "tier": "L3",
+      "is_crux": true,
+      "weight": 20,
+      "max_concurrent_claims": 2,
+      "status": "OPEN"
+    },
+    {
+      "id": "M4.2",
+      "parent_id": "M4",
+      "route_id": "T3A-M4-stark",
+      "title": "Stark Unit Overlap Lifting Hypothesis (Frontier)",
+      "title_zh": "实二次 Stark 单位重叠抬升假设（前沿）",
+      "target_prop": "T3Zauner.Proofs.M4_StarkUnitOverlapLiftProp",
+      "tier": "L3",
+      "is_crux": true,
+      "weight": 25,
+      "max_concurrent_claims": 2,
+      "status": "OPEN"
+    }
+  ],
+  "l4_tasks": [
+    {
+      "id": "T3A.L4.1",
+      "kind": "counterexample_audit",
+      "title": "Verify d=3..5 Exact Fiducial Sanity & Disproof Search Protocol",
+      "title_zh": "d=3..5 精确基准态回归与 M4 证伪反例审计脚本",
+      "tier": "L4",
+      "weight": 12,
+      "max_concurrent_claims": 3
+    }
+  ]
+}

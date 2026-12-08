@@ -9,10 +9,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.arena_v2 import build_arena_v2_payload, check_local_spec_integrity
+from tools.arena_v2 import _merge_v2_overlay, build_arena_v2_payload, check_local_spec_integrity
 from tools.lean_parser import scan_repo_lean
 from tools.serve_dashboard import export_static_bundle
 from tools.verify_reduction_tree import (
+    audit_reduction_hygiene,
     canonical_roadmap_bindings_hash,
     evaluate_and_or_tree,
     generate_lean_verification_probe,
@@ -24,17 +25,113 @@ WORKSPACE_ROOT = WORKBENCH_ROOT.parent
 
 
 class TestRoadmapV2AndVerifier(unittest.TestCase):
-    def test_bindings_hash_invariant_across_all_three_repos(self) -> None:
-        """All three repos pass SHA-256 spec integrity and keep v1 bindings hash unchanged under v2 overlays."""
+    def test_bindings_hash_invariant_across_all_local_repos(self) -> None:
+        """All local track repos pass SHA-256 spec integrity (incl. T3-A frontier hash) and keep v1 bindings invariant."""
         if not (WORKSPACE_ROOT / "t0-ekr" / "roadmap.json").is_file():
             self.skipTest("Sibling track repositories not checked out (standalone CI mode)")
         payload = build_arena_v2_payload(WORKSPACE_ROOT, WORKBENCH_ROOT, fetch_live=False)
-        self.assertEqual(len(payload["tracks"]), 3)
+        expected_n = 4 if (WORKSPACE_ROOT / "t3-qinfo-zauner" / "roadmap.json").is_file() else 3
+        self.assertEqual(len(payload["tracks"]), expected_n)
         self.assertTrue(payload["v2_summary"]["all_specs_intact"])
         self.assertTrue(payload["v2_summary"]["all_v2_bindings_compatible"])
         for tr in payload["tracks"]:
             self.assertTrue(tr["v2_validation"]["ok"], f"{tr['id']}: {tr['v2_validation']['errors']}")
             self.assertTrue(tr["spec_integrity"]["ok"], f"{tr['id']}: {tr['spec_integrity']}")
+
+    def test_non_lean_track_bindings_without_proof_decl(self) -> None:
+        """Non-Lean Track B (t3-apn-walsh) and blueprint_decomp milestones without proof_decl merge cleanly."""
+        track = {
+            "id": "t3-apn-walsh",
+            "code": "T3-B",
+            "repo_full": None,
+            "lean_toolchain": "Track B · Exact Integer FWHT (Python 3.12)",
+            "spec_files": ["/app/spec.json"],
+            "milestones": [
+                {
+                    "id": "T1",
+                    "title": "n=6 Non-Classical",
+                    "file": "/app/outputs/witness.json#T1",
+                    "depends_on": ["A1a"],
+                    "declarations": ["n6_quadratic_apn_nonclassical"],
+                    "bindings": [{"target_prop": "n6_quadratic_apn_nonclassical : exact 64-int truth table"}],
+                    "status": "OPEN",
+                },
+                {
+                    "id": "T2",
+                    "title": "n=8 Classical",
+                    "file": "/app/outputs/witness.json#T2",
+                    "depends_on": ["T1"],
+                    "declarations": ["n8_apn_classical_i17"],
+                    "bindings": [{"target_prop": "n8_apn_classical_i17 : exact 256-int truth table"}],
+                    "status": "OPEN",
+                },
+                {
+                    "id": "T3",
+                    "title": "n=8 Known Non-Classical",
+                    "file": "/app/outputs/witness.json#T3",
+                    "depends_on": ["T2"],
+                    "declarations": ["n8_apn_nonclassical_known"],
+                    "bindings": [{"target_prop": "n8_apn_nonclassical_known : exact 256-int truth table"}],
+                    "status": "OPEN",
+                },
+                {
+                    "id": "T4",
+                    "title": "n=8 Open Frontier",
+                    "file": "/app/outputs/witness.json#T4",
+                    "depends_on": ["T3"],
+                    "declarations": ["n8_apn_open_frontier_i_le_12"],
+                    "bindings": [{"target_prop": "n8_apn_open_frontier_i_le_12 : exact 256-int truth table"}],
+                    "status": "OPEN",
+                },
+                {
+                    "id": "A1a",
+                    "title": "ANF Degree 2",
+                    "file": "/app/exact_algebra.py",
+                    "depends_on": [],
+                    "declarations": ["anf_deg2"],
+                    "bindings": [{"target_prop": "ANF degree 2"}],
+                    "blueprint_decomp": True,
+                    "status": "OPEN",
+                },
+            ],
+        }
+        ov = json.loads((WORKBENCH_ROOT / "overlays" / "t3-apn-walsh.v2.json").read_text(encoding="utf-8"))
+        merged = _merge_v2_overlay(track, ov, {"declarations": {}, "references": []}, None)
+        self.assertTrue(merged["v2_validation"]["ok"], merged["v2_validation"]["errors"])
+        self.assertEqual(merged["milestones"][0]["origin"], "live")
+        self.assertEqual(merged["milestones"][-1]["origin"], "live_blueprint")
+
+    def test_redteam_reduction_hygiene_auditor(self) -> None:
+        """ProofMesh deterministic red-team audit detects SINGLE_CHILD_SPLIT and GLUE_UNUSED_CHILD."""
+        rm = {
+            "milestones": [
+                {
+                    "id": "M1",
+                    "bindings": [{"target_prop": "Pkg.TargetProp", "proof_decl": "Pkg.m1"}],
+                    "reductions": [
+                        {
+                            "route_id": "r-single",
+                            "decl": "Pkg.M1_single",
+                            "children": ["Pkg.OnlyChild"],
+                        },
+                        {
+                            "route_id": "r-unused",
+                            "decl": "Pkg.M1_unused",
+                            "children": ["Pkg.ChildA", "Pkg.ChildB"],
+                        },
+                    ],
+                }
+            ],
+            "subgoals": [],
+        }
+        sources = {
+            "Pkg.M1_unused": "theorem Pkg.M1_unused (hA : Pkg.ChildA) (hB : Pkg.ChildB) : Pkg.TargetProp := by exact helper hA",
+        }
+        rep = audit_reduction_hygiene(rm, proof_sources=sources)
+        codes = {f["code"] for f in rep["findings"]}
+        self.assertFalse(rep["ok"])
+        self.assertIn("SINGLE_CHILD_SPLIT", codes)
+        self.assertIn("GLUE_UNUSED_CHILD", codes)
 
     def test_lean_parser_extracts_t0_spec_and_m4_proof(self) -> None:
         if not (WORKSPACE_ROOT / "t0-ekr" / "T0EKR" / "Spec.lean").is_file():
@@ -250,9 +347,10 @@ class TestRoadmapV2AndVerifier(unittest.TestCase):
             self.assertTrue((out / "styles.css").is_file())
             self.assertTrue((out / "app.js").is_file())
             data = json.loads((out / "data" / "arena-v2.json").read_text(encoding="utf-8"))
-            self.assertEqual(data["schema_version"], "math-arena-v2")
+            self.assertEqual(data["schema_version"], "math-arena-v2.1")
             if (WORKSPACE_ROOT / "t0-ekr" / "roadmap.json").is_file():
-                self.assertEqual(len(data["tracks"]), 3)
+                expected_n = 4 if (WORKSPACE_ROOT / "t3-qinfo-zauner" / "roadmap.json").is_file() else 3
+                self.assertEqual(len(data["tracks"]), expected_n)
 
 
 if __name__ == "__main__":

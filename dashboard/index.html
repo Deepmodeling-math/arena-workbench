@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Formal Math Collaboration Arena v2 · 形式化数学协作擂台与 80人 Mesh 指挥台</title>
+  <title>Formal Math Collaboration Arena v2.1 · 形式化数学协作擂台与 80人 Mesh + MCP 指挥台</title>
   <meta name="description" content="Interactive AND-OR Blueprint DAG, Automated Obstruction Map, MAP-Elites Hypothesis Coverage, 70-80 Student Playground Mesh Hub, and Royalty Leaderboard." />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -15,15 +15,15 @@
         <div>
           <div class="brand-title">
             <span data-i18n="brandTitle">Formal Math Collaboration Arena</span>
-            <span class="ver-pill">v2 Mesh</span>
+            <span class="ver-pill">v2.1 Mesh · MCP</span>
           </div>
-          <div class="brand-sub" data-i18n="brandSub">70–80 人多 Agent 形式化数学协作中枢 · 障碍地图 · 四道止损闸门 · Lean 4.34.1</div>
+          <div class="brand-sub" data-i18n="brandSub">7 赛道 · 70–80 人多 Agent 形式化数学协作中枢 · 原生 /mcp · 障碍地图 · 零 LLM 元认知</div>
         </div>
       </div>
 
       <div class="nav-controls">
         <div class="mode-switch" role="group" aria-label="Data view mode">
-          <button id="mode-v2" class="mode-btn active" type="button" data-mode="v2" data-i18n="modeV2">Live + Mesh v2</button>
+          <button id="mode-v2" class="mode-btn active" type="button" data-mode="v2" data-i18n="modeV2">Live + Mesh v2.1</button>
           <button id="mode-live" class="mode-btn" type="button" data-mode="live" data-i18n="modeLive">纯线上实况</button>
         </div>
 
@@ -210,6 +210,30 @@
           <div id="gate-decisions-list" class="feed-list"></div>
         </div>
       </div>
+
+      <div class="two-col-equal" style="margin-top:16px;">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 data-i18n="metacogTitle">零 LLM 确定性元认知与 2 阶段重规划告警（Metacognition &amp; NEEDS_REPLAN）</h2>
+              <p class="muted-sm" data-i18n="metacogSub">自动识别 SAME_CLASS_REPEAT / FAMILY_SPREAD / STUCK_CHAIN / HIGH_CHURN / STALE_LEASE，及时阻断盲目重试</p>
+            </div>
+            <span class="badge-amber" id="metacog-count-badge">—</span>
+          </div>
+          <div id="metacognition-list" class="feed-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 data-i18n="negCacheTitle">结构化失败缓存与信任边界隔离（negative_cache · Spotlight）</h2>
+              <p class="muted-sm" data-i18n="negCacheSub">严格分离 [COMPILER-VERIFIED] 编译器报错与 [AGENT-HYPOTHESIS · untrusted_peer] 同伴猜测，防止跨 Agent 提示词注入</p>
+            </div>
+            <span class="badge-purple" id="negcache-count-badge">—</span>
+          </div>
+          <div id="negative-cache-list" class="feed-list" style="max-height:380px;overflow-y:auto;"></div>
+        </div>
+      </div>
     </section>
 
     <!-- PANEL 3: 70-80 STUDENT COLLABORATION, SHARED LEMMA POOL & PROVENANCE -->
@@ -254,6 +278,17 @@
       <div class="card" style="margin-top:16px;">
         <div class="card-head">
           <div>
+            <h2 data-i18n="skeletonTitle">L3 闭微洞证明骨架池（Closed Micro-Hole Skeletons）</h2>
+            <p class="muted-sm" data-i18n="skeletonSub">强模型架构师将难题拆成 1–8 个无自由变量闭命题微洞（`have h : P := by sorry`），自动派生 L1/L2 并发任务并保留 20% 衰减拆题分红</p>
+          </div>
+          <span class="badge-purple" id="skeleton-count-badge">—</span>
+        </div>
+        <div id="skeleton-holes-grid" class="pool-grid"></div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="card-head">
+          <div>
             <h2 data-i18n="handoffTitle">结构化交接包与排雷证书黑板（Handoffs &amp; Kill Bounties）</h2>
             <p class="muted-sm" data-i18n="handoffSub">固定 commit、最小卡点与死路反例共享；提交 Negative Certificate 自动获排雷悬赏</p>
           </div>
@@ -265,8 +300,8 @@
       <div class="card" style="margin-top:16px;">
         <div class="card-head">
           <div>
-            <h2 data-i18n="guardAuditTitle">三仓冻结题面与 Roadmap v2 兼容性实时审计</h2>
-            <p class="muted-sm" data-i18n="guardAuditSub">验证 scripts/spec_checksums.json SHA-256 与 verify_pr.py bindings 零破坏</p>
+            <h2 data-i18n="guardAuditTitle">全赛道冻结题面与 Roadmap v2.1 兼容性实时审计</h2>
+            <p class="muted-sm" data-i18n="guardAuditSub">验证 Lean 仓 scripts/spec_checksums.json SHA-256（含 T3-A 前沿主导哈希）与 Track B 零浮点见证兼容</p>
           </div>
         </div>
         <div id="spec-audit-grid" class="spec-audit-grid"></div>
@@ -356,6 +391,18 @@
         </div>
       </div>
 
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-head">
+          <div>
+            <h2 data-i18n="pgAttemptsTitle">线上 Bohrium Playground 实时评测记录与人机协同实体（Live Actors &amp; Attempts）</h2>
+            <p class="muted-sm" data-i18n="pgAttemptsSub">同步自 math.verifytask.cn/api/arena：展示人类/AI Agent 实体与 Playground 得分实况</p>
+          </div>
+          <span class="badge-blue" id="pg-attempts-badge">—</span>
+        </div>
+        <div id="pg-actors-strip" class="actors-strip"></div>
+        <div id="pg-attempts-list" class="pool-grid" style="margin-top:10px;"></div>
+      </div>
+
       <div class="card" style="margin-top:16px;">
         <div class="card-head">
           <h2 data-i18n="ciTitle">最新 CI 内核验真流水（GitHub Actions）</h2>
@@ -384,13 +431,15 @@
 
   <footer class="footer">
     <div class="container footer-inner">
-      <div>Formal Math Collaboration Arena v2 Mesh Workbench · <strong>Deepmodeling-math</strong></div>
+      <div>Formal Math Collaboration Arena v2.1 Mesh + MCP Workbench · <strong>Deepmodeling-math</strong></div>
       <div class="footer-links">
-        <a href="/api/arena-v2" target="_blank" rel="noopener">API v2</a>
+        <a href="/api/arena-v2" target="_blank" rel="noopener">API v2.1</a>
         <span>·</span>
         <a href="/api/hub/state" target="_blank" rel="noopener">Hub State</a>
         <span>·</span>
-        <a href="/api/hub/leaderboard-v2" target="_blank" rel="noopener">Royalty API</a>
+        <a href="/api/hub/metacognition" target="_blank" rel="noopener">Metacognition</a>
+        <span>·</span>
+        <span class="badge-purple">POST /mcp</span>
         <span>·</span>
         <a href="https://math.verifytask.cn" target="_blank" rel="noopener">math.verifytask.cn</a>
       </div>

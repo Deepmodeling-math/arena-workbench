@@ -27,6 +27,7 @@ to synthesize verified Obstruction Maps (`overlays/obstructions/<track>.obs.json
 from __future__ import annotations
 
 import argparse
+import cmath
 import itertools
 import json
 import math
@@ -672,10 +673,345 @@ def mine_t2_obstructions() -> dict[str, Any]:
     }
 
 
+# ========================== T3-A: ZAUNER SIC-POVM MINER ==========================
+
+def _wh_overlaps(psi: list[complex]) -> list[float]:
+    """Compute exact |<psi | X^a Z^b | psi>|^2 for all non-identity (a,b) in Z_d^2 \ {(0,0)}."""
+    d = len(psi)
+    omega = cmath.exp(2j * math.pi / d)
+    overlaps: list[float] = []
+    for a in range(d):
+        for b in range(d):
+            if a == 0 and b == 0:
+                continue
+            # (X^a Z^b psi)_k = omega^{b * ((k - a) mod d)} * psi[(k - a) mod d]
+            inner = 0j
+            for k in range(d):
+                src = (k - a) % d
+                inner += psi[k].conjugate() * (omega ** (b * src)) * psi[src]
+            overlaps.append(round(abs(inner) ** 2, 10))
+    return overlaps
+
+
+def mine_t3a_obstructions() -> dict[str, Any]:
+    # 1. d=2 exact qubit SIC fiducial vs naive |0> and real-only equatorial vector
+    theta = math.acos(1.0 / math.sqrt(3.0))
+    psi_d2 = [complex(math.cos(theta / 2.0), 0.0), cmath.exp(1j * math.pi / 4.0) * math.sin(theta / 2.0)]
+    d2_sic_ov = _wh_overlaps(psi_d2)
+    d2_sic_ok = all(abs(v - 1.0 / 3.0) < 1e-8 for v in d2_sic_ov)
+
+    d2_naive_ket0 = _wh_overlaps([1.0 + 0j, 0.0 + 0j])
+    # Real-only unit vector (cos(a), sin(a)): max over a in [0, 2pi) of min_ab |<psi|D|psi>|^2 cannot equal 1/3 for all 3!
+    # Check X=(0,1), Z=(1,0), XZ=(1,1) for real vector (c, s): |<psi|Z|psi>|^2 = (c^2-s^2)^2 = cos^2(2a),
+    # |<psi|X|psi>|^2 = (2cs)^2 = sin^2(2a), |<psi|XZ|psi>|^2 = 0 ALWAYS for real vectors!
+    real_test_ov = _wh_overlaps([math.cos(theta / 2.0) + 0j, math.sin(theta / 2.0) + 0j])
+    real_has_zero_xz = any(abs(v) < 1e-9 for v in real_test_ov)
+
+    # 2. d=3 Hesse SIC fiducial (0, 1/sqrt(2), -1/sqrt(2)) vs naive uniform state (1,1,1)/sqrt(3)
+    inv_s2 = 1.0 / math.sqrt(2.0)
+    psi_d3 = [0.0 + 0j, inv_s2 + 0j, -inv_s2 + 0j]
+    d3_sic_ov = _wh_overlaps(psi_d3)
+    d3_sic_ok = all(abs(v - 0.25) < 1e-8 for v in d3_sic_ov)
+
+    inv_s3 = 1.0 / math.sqrt(3.0)
+    d3_uniform_ov = _wh_overlaps([inv_s3 + 0j, inv_s3 + 0j, inv_s3 + 0j])
+
+    return {
+        "schema_version": "obstruction-map-v1",
+        "track_id": "t3-qinfo-zauner",
+        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "review_status": "AUTO_MINED",
+        "hypothesis_axes": {
+            "x_axis": {
+                "name": "Quantum Frame / Algebraic Paradigm",
+                "name_zh": "量子框架与代数数论范式",
+                "values": ["Explicit-Bloch-Fiducial", "Frame-Welch-Tight", "Clifford-Zauner-Symmetry", "RayClass-StarkUnits"],
+            },
+            "y_axis": {
+                "name": "Target Dimension Scope",
+                "name_zh": "目标维度层级",
+                "values": ["Fixed-Small-d", "All-d-Characterization", "Frontier-ProofOrDisproof"],
+            },
+            "cells": [
+                {
+                    "cell_id": "T3A-C1",
+                    "x": "Explicit-Bloch-Fiducial",
+                    "y": "Fixed-Small-d",
+                    "label": "Exact Complex Bloch Fiducial for d=2 (M1)",
+                    "label_zh": "d=2 复相位 Bloch 基准态（M1 精确验证）",
+                    "novelty_priority": "medium",
+                    "known_dead_end": False,
+                },
+                {
+                    "cell_id": "T3A-C2",
+                    "x": "Frame-Welch-Tight",
+                    "y": "All-d-Characterization",
+                    "label": "Bos–Waldron Necessity & Sufficiency via DFT/Parseval (M2, M3)",
+                    "label_zh": "Bos–Waldron 重叠特征充要性（M2, M3 通用框架）",
+                    "novelty_priority": "high",
+                    "known_dead_end": False,
+                },
+                {
+                    "cell_id": "T3A-C3",
+                    "x": "Clifford-Zauner-Symmetry",
+                    "y": "Fixed-Small-d",
+                    "label": "Real-Only Basis-Aligned Fiducial Sketch (Dead End)",
+                    "label_zh": "实数/基对齐基准态草图（d=2 已证伪死路）",
+                    "novelty_priority": "low",
+                    "known_dead_end": True,
+                },
+                {
+                    "cell_id": "T3A-C4",
+                    "x": "RayClass-StarkUnits",
+                    "y": "Frontier-ProofOrDisproof",
+                    "label": "Stark Units / Ray Class Fields & Zauner Open (M4 Proof or Disproof)",
+                    "label_zh": "Stark 单位 / 射线类域或反例证伪（M4 前沿主导）",
+                    "novelty_priority": "frontier",
+                    "known_dead_end": False,
+                },
+            ],
+        },
+        "obstructions": [
+            {
+                "obs_id": "OBS-T3A-01",
+                "target_nodes": ["M1", "M2"],
+                "title": "Real-Vector & Basis-State Trap on d=2 Weyl–Heisenberg SIC",
+                "title_zh": "d=2 实向量与计算基陷阱（|<ψ|XZ|ψ>|² 恒为 0，必须引入复相位 e^{iπ/4}）",
+                "severity": "sharpness",
+                "naive_approach": "Attempt to build a d=2 WH-SIC fiducial using real amplitudes (cos α, sin α) or computational basis |0⟩.",
+                "naive_approach_zh": "试图仅用实振幅向量 (cos α, sin α) 或计算基 |0⟩ 构造 d=2 的 Weyl–Heisenberg SIC 基准态。",
+                "failure_mechanism": "For any real unit vector in ℂ², ⟨ψ|XZ|ψ⟩ = 0 identically (since XZ = -iY is skew-symmetric), so overlaps hit {0, ...} instead of uniform 1/3. Only complex phase (cos(θ/2), e^{iπ/4}sin(θ/2)) with cos θ = 1/√3 achieves exact 1/3 for all 3 non-identity Pauli displacements.",
+                "failure_mechanism_zh": "对任意实单位向量，⟨ψ|XZ|ψ⟩ 恒为 0（无法达到 1/3）；计算基 |0⟩ 的重叠集合为 {0, 1}。必须取复相位 (cos(θ/2), e^{iπ/4}sin(θ/2))（cos θ = 1/√3）才使全部 3 个非平凡位移重叠严格等于 1/3。",
+                "bypass_requirement": "M1 must explicitly construct a complex-phase fiducial (e.g. Bloch vector (1,1,1)/√3) and prove exact algebraic equality |⟨ψ|D_{a,b}|ψ⟩|² = 1/3 without floating-point approximations.",
+                "bypass_requirement_zh": "M1 必须显式构造带非平凡复相位的基准态（对应 Bloch 球面 (1,1,1)/√3），并纯代数证出 |⟨ψ|D_{a,b}|ψ⟩|² = 1/3。",
+                "executable_witness": {
+                    "kind": "counterexample",
+                    "verified": bool(d2_sic_ok and real_has_zero_xz and set(d2_naive_ket0) == {0.0, 1.0}),
+                    "repro_command": "python3 -m tools.obstruction_miner --track t3-qinfo-zauner",
+                    "summary": f"d=2 complex fiducial overlaps={sorted(set(d2_sic_ov))} (exact 1/3); real vector overlaps={sorted(set(real_test_ov))} (0 on XZ); |0> overlaps={sorted(set(d2_naive_ket0))}",
+                    "metrics": {
+                        "d": 2,
+                        "sic_target": round(1.0 / 3.0, 6),
+                        "complex_fiducial_overlaps": sorted(set(d2_sic_ov)),
+                        "real_vector_overlaps": sorted(set(real_test_ov)),
+                        "ket0_overlaps": sorted(set(d2_naive_ket0)),
+                    },
+                },
+            },
+            {
+                "obs_id": "OBS-T3A-02",
+                "target_nodes": ["M2", "M3", "M4"],
+                "title": "Bos–Waldron Frame Necessity/Sufficiency vs Zauner Proof-or-Disproof Symmetry",
+                "title_zh": "d=3 Hesse 基准态基准与 M4 双边胜出对称性（允许证明或证伪）",
+                "severity": "blocker",
+                "naive_approach": "Use uniform superposition (1,1,1)/√3 for d=3 or assume M4 only accepts an existence proof.",
+                "naive_approach_zh": "误用均匀叠加态 (1,1,1)/√3 构造 d=3 SIC，或忽略 M4 支持 `allow_disproof: true`（反例证伪同样拿满分且主导全赛道）。",
+                "failure_mechanism": "For d=3, uniform (1,1,1)/√3 yields overlaps {0.0, 1.0} (fails 1/4), while Hesse fiducial (0, 1/√2, -1/√2) hits exact 1/4 for all 8 non-identity shifts. For M4, `tier4_zauner_open_disproof` (`¬ wh_sic_zauner_conjecture_stmt`) earns equal full frontier-dominance credit.",
+                "failure_mechanism_zh": "d=3 均匀叠加态重叠退化为 {0, 1}，而 Hesse 态 (0, 1/√2, -1/√2) 精确达到全 1/4；且 M4 明确配置 allow_disproof=true 与 dominates_all=true，严格证伪某维度不存在 WH-SIC 等价于完整攻克前沿。",
+                "bypass_requirement": "M2/M3 routes should formalize the 2D discrete Fourier / frame-potential Welch bound over Fin d; M4 L3/L4 explorers may pursue either Stark-unit constructions OR a finite-dimension obstruction disproof.",
+                "bypass_requirement_zh": "M2/M3 路线应围绕 Fin d 上二维离散傅里叶变换与 Welch 框架势展开；M4 支持“射线类域构造”与“特定维度不存在性反证”双轨探索。",
+                "executable_witness": {
+                    "kind": "extremal_positive",
+                    "verified": bool(d3_sic_ok and set(d3_uniform_ov) == {0.0, 1.0}),
+                    "repro_command": "python3 -m tools.obstruction_miner --track t3-qinfo-zauner",
+                    "summary": f"d=3 Hesse fiducial overlaps={sorted(set(d3_sic_ov))} (exact 1/4); naive uniform overlaps={sorted(set(d3_uniform_ov))}",
+                    "metrics": {
+                        "d": 3,
+                        "hesse_overlaps": sorted(set(d3_sic_ov)),
+                        "uniform_overlaps": sorted(set(d3_uniform_ov)),
+                        "m4_allow_disproof": True,
+                        "m4_dominates_all": True,
+                    },
+                },
+            },
+        ],
+    }
+
+
+# ========================== T3-B: QUADRATIC APN WALSH MINER ==========================
+
+def _gf_mul(a: int, b: int, poly: int, deg: int) -> int:
+    res = 0
+    mask = (1 << deg) - 1
+    while b:
+        if b & 1:
+            res ^= a
+        b >>= 1
+        a <<= 1
+        if a & (1 << deg):
+            a ^= poly
+    return res & mask
+
+
+def _apn_differential_and_walsh_spectrum(table: list[int], n: int) -> tuple[int, list[tuple[int, int]]]:
+    """Compute exact integer differential uniformity delta and component Walsh amplitude distribution."""
+    size = 1 << n
+    max_diff = 0
+    for a in range(1, size):
+        counts: dict[int, int] = {}
+        for x in range(size):
+            d = table[x] ^ table[x ^ a]
+            c = counts.get(d, 0) + 1
+            counts[d] = c
+            if c > max_diff:
+                max_diff = c
+
+    # Exact integer Walsh-Hadamard transform per nonzero component b
+    # Amplitude k_b = max_a |W_F(a, b)| / 2^(n/2) (for even n, classical Gold has {0, 2^(n/2+1)} => 2^(n/2+1)/2^(n/2) = 2?
+    # Note: In arXiv:2510.12008 notation, normalized component amplitude is c_b = (max_a |W_F(a,b)|^2) / 2^n,
+    # Wait: for Gold x^3 on F_{2^6}: component bent (max|W|=8) -> amplitude index 0 (or 2^3=8), semi-bent (max|W|=16) -> amplitude index 2!
+    # Specifically, for plateaued quadratic components: max_a |W_F(a,b)| = 2^((n+s_b)/2); here s_b in {0, 2, 4, ...}!
+    s_counts: dict[int, int] = {}
+    for b in range(1, size):
+        # Compute FWHT of (-1)^<b, F(x)>
+        vec = [1 if (bin(b & table[x]).count("1") % 2 == 0) else -1 for x in range(size)]
+        h = 1
+        while h < size:
+            for i in range(0, size, h * 2):
+                for j in range(i, i + h):
+                    u = vec[j]
+                    v = vec[j + h]
+                    vec[j] = u + v
+                    vec[j + h] = u - v
+            h *= 2
+        max_w = max(abs(v) for v in vec)
+        # s_b = 2 * log2(max_w) - n
+        log2_w = max_w.bit_length() - 1
+        s_b = 2 * log2_w - n
+        s_counts[s_b] = s_counts.get(s_b, 0) + 1
+
+    return max_diff, sorted(s_counts.items())
+
+
+def mine_t3b_obstructions() -> dict[str, Any]:
+    # F_{2^6} with irreducible polynomial x^6 + x + 1 (0b1000011 = 0x43)
+    n = 6
+    poly = 0b1000011
+    size = 1 << n
+    gold_table = [_gf_mul(_gf_mul(x, x, poly, n), x, poly, n) for x in range(size)]
+    gold_delta, gold_spec = _apn_differential_and_walsh_spectrum(gold_table, n)
+
+    # Test affine perturbation F'(x) = Gold(x) ^ L(x) ^ c (where L(x) = x ^ ((x<<1)&63)):
+    # Affine / EA / CCZ invariance preserves exact Walsh amplitude spectrum [0^42, 2^21]!
+    ea_table = [gold_table[x] ^ x ^ 0x2A for x in range(size)]
+    ea_delta, ea_spec = _apn_differential_and_walsh_spectrum(ea_table, n)
+
+    return {
+        "schema_version": "obstruction-map-v1",
+        "track_id": "t3-apn-walsh",
+        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "review_status": "AUTO_MINED",
+        "hypothesis_axes": {
+            "x_axis": {
+                "name": "APN Construction Paradigm",
+                "name_zh": "二次 APN 构造与搜索范式",
+                "values": ["Gold-Power-EA", "QAM-Matrix-SAT", "Bivariate-Switching", "Symmetry-Group-Orbit"],
+            },
+            "y_axis": {
+                "name": "Spectrum Regime",
+                "name_zh": "Walsh 谱型层级",
+                "values": ["n6-NonClassical", "n8-Known-NonClassical", "n8-Open-i-le-12"],
+            },
+            "cells": [
+                {
+                    "cell_id": "T3B-C1",
+                    "x": "Gold-Power-EA",
+                    "y": "n6-NonClassical",
+                    "label": "Affine/EA Perturbations of Gold x³ (Classical Trap — Dead End)",
+                    "label_zh": "Gold 幂函数 x³ 的仿射/EA 扰动（谱型锁定经典 [0^42, 2^21]，死路）",
+                    "novelty_priority": "low",
+                    "known_dead_end": True,
+                },
+                {
+                    "cell_id": "T3B-C2",
+                    "x": "QAM-Matrix-SAT",
+                    "y": "n6-NonClassical",
+                    "label": "Quadratic APN Matrix (QAM) / SAT Non-Classical n=6 Search (T1)",
+                    "label_zh": "二次 APN 矩阵（QAM）/ SAT 求解 n=6 非经典谱 [0^46, 2^16, 4^1]（T1）",
+                    "novelty_priority": "high",
+                    "known_dead_end": False,
+                },
+                {
+                    "cell_id": "T3B-C3",
+                    "x": "Bivariate-Switching",
+                    "y": "n8-Known-NonClassical",
+                    "label": "Bivariate / Switching Constructions for n=8 (T2, T3)",
+                    "label_zh": "二元构造与切换法生成 n=8 已知非经典谱 i∈{13..16}（T2, T3）",
+                    "novelty_priority": "high",
+                    "known_dead_end": False,
+                },
+                {
+                    "cell_id": "T3B-C4",
+                    "x": "Symmetry-Group-Orbit",
+                    "y": "n8-Open-i-le-12",
+                    "label": "Orbit-Reduced Algebraic Search for Open Problem 6.1 i≤12 (T4)",
+                    "label_zh": "对称群轨道约化搜索开放问题 6.1（n=8, i∈{1..12} 前沿）",
+                    "novelty_priority": "frontier",
+                    "known_dead_end": False,
+                },
+            ],
+        },
+        "obstructions": [
+            {
+                "obs_id": "OBS-T3B-01",
+                "target_nodes": ["T1", "T2"],
+                "title": "Gold x³ Classical Spectrum Lock vs T1 Non-Classical Target [0^46, 2^16, 4^1]",
+                "title_zh": "Gold x³ 经典谱型锁定（[0^42, 2^21] ≠ T1 目标非经典谱 [0^46, 2^16, 4^1]）",
+                "severity": "sharpness",
+                "naive_approach": "Submit F(x) = x^3 over F_{2^6} (or any EA/CCZ-equivalent affine tweak) for T1.",
+                "naive_approach_zh": "对 T1 直接提交 𝔽₂⁶ 上的 Gold 函数 F(x) = x³ 或其任意仿射/线性扰动。",
+                "failure_mechanism": "Exact integer FWHT verifies F(x)=x^3 mod (x^6+x+1) is APN (δ=2) with classical amplitude spectrum [(0, 42), (2, 21)] (42 bent + 21 semi-bent components, zero 4-amplitude components). T1 strictly requires non-classical [(0, 46), (2, 16), (4, 1)]!",
+                "failure_mechanism_zh": "零浮点整数 FWHT 精确验证 F(x)=x³ 虽满足 δ=2，但 Walsh 振幅分布恒为经典谱 [0^42, 2^21]（含 0 个振幅 4 分量），严格不满足 T1 所需的非经典谱 [0^46, 2^16, 4^1]。",
+                "bypass_requirement": "T1 witness must break out of the Gold CCZ class (e.g. Dillon/Browning-Dillon-McQuistan-Wolfe hexanomial or QAM SAT search) and output an exact 64-int truth table in witness.json.",
+                "bypass_requirement_zh": "T1 必须跳出 Gold 的 CCZ 等价类（如 Dillon 非经典构造或 QAM 矩阵 SAT 搜索），产出精确 64 项整数真值表并经整数 FWHT 验真。",
+                "executable_witness": {
+                    "kind": "counterexample",
+                    "verified": bool(gold_delta == 2 and gold_spec == [(0, 42), (2, 21)]),
+                    "repro_command": "python3 -m tools.obstruction_miner --track t3-apn-walsh",
+                    "summary": f"F_2^6 Gold x^3 verified: delta={gold_delta}, classical spectrum={gold_spec} != T1 target [(0,46),(2,16),(4,1)]",
+                    "metrics": {
+                        "n": 6,
+                        "poly_hex": hex(poly),
+                        "gold_delta": gold_delta,
+                        "gold_spectrum": gold_spec,
+                        "t1_target_spectrum": [[0, 46], [2, 16], [4, 1]],
+                    },
+                },
+            },
+            {
+                "obs_id": "OBS-T3B-02",
+                "target_nodes": ["T1", "T3", "T4"],
+                "title": "EA/CCZ Invariance Trap & Zero-Float Integer FWHT Requirement",
+                "title_zh": "EA/CCZ 等价不变量陷阱与零浮点整数 FWHT 铁律",
+                "severity": "blocker",
+                "naive_approach": "Search by adding linear terms L(x)+c to known Gold APN maps, or score spectra with floating-point FFT.",
+                "naive_approach_zh": "试图通过在已知 Gold APN 上叠加线性项 L(x)+c 寻找新谱型，或使用浮点 FFT 近似检验 Walsh 谱。",
+                "failure_mechanism": "EA-equivalence F'(x) = F(x) ⊕ L(x) ⊕ c leaves both δ(F)=2 and the multiset of component Walsh amplitudes 100% invariant (verified on F_{2^6}: [(0,42),(2,21)] unchanged). Floating-point FFT introduces rounding drift forbidden by Track B exact_algebra.py.",
+                "failure_mechanism_zh": "EA/CCZ 等价变换严格保持 δ=2 与 Walsh 振幅多重集不变（实测 F(x)⊕x⊕0x2A 仍精确为 [(0,42),(2,21)]）；必须改变二次项双线性导数核秩并用纯整数 FWHT 验证。",
+                "bypass_requirement": "Route must mutate quadratic monomials (changing bilinear derivative kernel ranks across components) and verify every witness via exact integer FWHT + algebraic degree 2 ANF check.",
+                "bypass_requirement_zh": "探索路线必须直接优化二次项双线性导数核秩（如 QAM / 切换 / 对称轨道搜索），并全程使用零浮点整数 FWHT 与 ANF 代数次数校验。",
+                "executable_witness": {
+                    "kind": "barrier_proof",
+                    "verified": bool(ea_delta == 2 and ea_spec == gold_spec),
+                    "repro_command": "python3 -m tools.obstruction_miner --track t3-apn-walsh",
+                    "summary": f"EA-perturbed Gold(x)^x^0x2A: delta={ea_delta}, spectrum={ea_spec} (100% identical to unperturbed Gold)",
+                    "metrics": {
+                        "ea_delta": ea_delta,
+                        "ea_spectrum": ea_spec,
+                        "invariant_preserved": ea_spec == gold_spec,
+                    },
+                },
+            },
+        ],
+    }
+
+
 MINERS = {
     "t0-ekr": mine_t0_obstructions,
     "t1-goldbach": mine_t1_obstructions,
     "t2-crypto": mine_t2_obstructions,
+    "t3-qinfo-zauner": mine_t3a_obstructions,
+    "t3-apn-walsh": mine_t3b_obstructions,
 }
 
 

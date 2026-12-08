@@ -1,0 +1,231 @@
+{
+  "schema_version": "roadmap-v2",
+  "track_id": "t3-apn-walsh",
+  "spec_version": {
+    "baseline_commit": "track-b-exact-fwht",
+    "paper_url": "https://arxiv.org/abs/2510.12008",
+    "boundary_regressions": [
+      {
+        "id": "T3B-REG-1",
+        "summary": "F_{2^6} Gold F(x)=x^3 mod (x^6+x+1) is APN (δ=2) with classical spectrum [0^42, 2^21], strictly failing T1 target [0^46, 2^16, 4^1].",
+        "parameters": "n = 6, poly = x^6 + x + 1, F(x) = x^3",
+        "expected": "counterexample",
+        "reference": "OBS-T3B-01 (verified by obstruction_miner.py)"
+      },
+      {
+        "id": "T3B-REG-2",
+        "summary": "EA-perturbation F(x) ⊕ x ⊕ 0x2A leaves δ=2 and classical spectrum [0^42, 2^21] 100% unchanged (EA/CCZ invariance trap).",
+        "parameters": "n = 6, EA-equivalent Gold",
+        "expected": "counterexample",
+        "reference": "OBS-T3B-02"
+      }
+    ]
+  },
+  "track_audit": {
+    "summary_en": "Track B (Non-Lean Exact Integer FWHT Witness Track) scores 4 pairwise-disjoint algebraic truth tables in `/app/outputs/witness.json`: T1 (n=6 non-classical), T2 (n=8 classical i=17), T3 (n=8 known non-classical i∈{13..16}), and T4 (Open Problem 6.1 i∈{1..12}).",
+    "summary_zh": "Track B（非 Lean 零浮点整数 FWHT 精确见证赛道）通过 `/app/outputs/witness.json` 校验 4 阶互斥真值表：T1（n=6 非经典谱）、T2（n=8 经典谱 i=17）、T3（n=8 已知非经典谱 i∈{13..16}）、T4（开放问题 6.1, i∈{1..12}）。",
+    "key_bottleneck": "T4"
+  },
+  "milestone_overlays": [
+    {
+      "id": "T1",
+      "title_zh": "n = 6 非经典二次 APN [0⁴⁶, 2¹⁶, 4¹]",
+      "difficulty": "easy",
+      "tier": "L1",
+      "weight": 15,
+      "max_concurrent_claims": 3,
+      "paradigm_axis": { "x": "QAM-Matrix-SAT", "y": "n6-NonClassical" },
+      "paper_ref": "Dillon / QAM n=6 Non-Classical",
+      "math_summary": "Construct an exact 64-int truth table over F_{2^6} with algebraic degree 2, δ=2, and Walsh amplitude spectrum [0^46, 2^16, 4^1].",
+      "math_summary_zh": "构造 𝔽₂⁶ 上 64 项精确整数真值表（deg=2, δ=2），打破 Gold 经典谱锁定并精确命中非经典谱 [0⁴⁶, 2¹⁶, 4¹]。",
+      "reductions": [
+        {
+          "route_id": "T3B-T1-qam",
+          "label": "Route A: Dillon Hexanomial / QAM SAT Construction",
+          "label_zh": "路线 A：Dillon 非经典六项式 / QAM 矩阵 SAT 搜索",
+          "decl": "T3APN.Witness.T1_reduce",
+          "target_prop": "T3APN.Spec.n6_nonclassical_target",
+          "paradigm_axis": { "x": "QAM-Matrix-SAT", "y": "n6-NonClassical" },
+          "target_obstructions": ["OBS-T3B-01", "OBS-T3B-02"],
+          "crux_subgoal_id": "T1.1",
+          "branch_state": "ADMITTED",
+          "children": [
+            "T3APN.Witness.T1_QAMSearchProp",
+            "T3APN.Witness.T1_ExactFWHTVerifyProp"
+          ],
+          "child_ids": ["T1.1", "T1.2"],
+          "status": "PROPOSED",
+          "notes_zh": "利用 QAM 二次矩阵 / Dillon 构造跳出 Gold CCZ 类，再用纯整数 FWHT 验证。"
+        }
+      ]
+    },
+    {
+      "id": "T2",
+      "title_zh": "n = 8 经典二次 APN（i = 17, [0¹⁷⁰, 2⁸⁵]）",
+      "difficulty": "easy",
+      "tier": "L1",
+      "weight": 15,
+      "max_concurrent_claims": 3,
+      "paradigm_axis": { "x": "Bivariate-Switching", "y": "n8-Known-NonClassical" },
+      "paper_ref": "Tier 2 · n=8 Classical Baseline",
+      "math_summary": "Emit exact 256-int truth table for n=8 classical quadratic APN (e.g. Gold x^3 over F_{2^8}) verified by zero-float FWHT.",
+      "math_summary_zh": "输出 𝔽₂⁸ 上经典二次 APN 的 256 项精确真值表并验证经典谱 [0¹⁷⁰, 2⁸⁵]。"
+    },
+    {
+      "id": "T3",
+      "title_zh": "n = 8 已知非经典二次 APN（i ∈ {13..16}）",
+      "difficulty": "medium",
+      "tier": "L2",
+      "weight": 25,
+      "max_concurrent_claims": 3,
+      "paradigm_axis": { "x": "Bivariate-Switching", "y": "n8-Known-NonClassical" },
+      "paper_ref": "arXiv:2510.12008 · Known Non-Classical",
+      "math_summary": "Construct an n=8 quadratic APN witness achieving known non-classical amplitude index i ∈ {13, 14, 15, 16}.",
+      "math_summary_zh": "通过二元/切换或同构构造生成 n=8 已知非经典谱 i ∈ {13, 14, 15, 16} 的精确真值表。",
+      "reductions": [
+        {
+          "route_id": "T3B-T3-bivar",
+          "label": "Route A: Bivariate & Switching Construction for n=8",
+          "label_zh": "路线 A：二元构造与切换法生成 n=8 非经典谱",
+          "decl": "T3APN.Witness.T3_reduce",
+          "target_prop": "T3APN.Spec.n8_known_nonclassical_target",
+          "paradigm_axis": { "x": "Bivariate-Switching", "y": "n8-Known-NonClassical" },
+          "target_obstructions": ["OBS-T3B-02"],
+          "crux_subgoal_id": "T3.1",
+          "branch_state": "ADMITTED",
+          "children": [
+            "T3APN.Witness.T3_BivariateKernelRankProp",
+            "T3APN.Witness.T3_NonClassicalSpectrumCertProp"
+          ],
+          "child_ids": ["T3.1", "T3.2"],
+          "status": "PROPOSED",
+          "notes_zh": "构造双线性导数核秩非均匀的二元二次映射，精确检验 i ∈ {13..16}。"
+        }
+      ]
+    },
+    {
+      "id": "T4",
+      "title_zh": "n = 8 开放前沿二次 APN（i ∈ {1..12} · Open Problem 6.1）",
+      "difficulty": "frontier",
+      "tier": "L3",
+      "is_crux": true,
+      "weight": 45,
+      "max_concurrent_claims": 4,
+      "paradigm_axis": { "x": "Symmetry-Group-Orbit", "y": "n8-Open-i-le-12" },
+      "paper_ref": "arXiv:2510.12008 Open Problem 6.1",
+      "math_summary": "Discover a brand-new n=8 quadratic APN truth table realizing an undiscovered low-i Walsh spectrum i ∈ {1, ..., 12}.",
+      "math_summary_zh": "在 n=8 二次 APN 空间中发现尚未报道的低 i 振幅谱型（i ∈ {1..12}），突破 Open Problem 6.1。",
+      "reductions": [
+        {
+          "route_id": "T3B-T4-orbit",
+          "label": "Route A: Symmetry-Group Orbit + SAT/GPU QAM Search",
+          "label_zh": "路线 A：对称群轨道约化 + SAT/代数约束求解",
+          "decl": "T3APN.Witness.T4_reduce",
+          "target_prop": "T3APN.Spec.n8_open_low_i_target",
+          "paradigm_axis": { "x": "Symmetry-Group-Orbit", "y": "n8-Open-i-le-12" },
+          "target_obstructions": ["OBS-T3B-02"],
+          "crux_subgoal_id": "T4.1",
+          "branch_state": "ADMITTED",
+          "children": [
+            "T3APN.Witness.T4_OrbitQuotientQAMProp",
+            "T3APN.Witness.T4_LowIWalshCertProp"
+          ],
+          "child_ids": ["T4.1", "T4.2"],
+          "status": "PROPOSED",
+          "notes_zh": "利用自同构群轨道大幅压缩 QAM 搜索空间，定向约束弯曲分量计数。"
+        }
+      ]
+    }
+  ],
+  "subgoals": [
+    {
+      "id": "T1.1",
+      "parent_id": "T1",
+      "route_id": "T3B-T1-qam",
+      "title": "Non-Classical n=6 QAM / Hexanomial Candidate Synthesis",
+      "title_zh": "n=6 非经典 QAM / 六项式候选表合成",
+      "target_prop": "T3APN.Witness.T1_QAMSearchProp",
+      "tier": "L1",
+      "is_crux": true,
+      "weight": 9,
+      "max_concurrent_claims": 3,
+      "status": "OPEN"
+    },
+    {
+      "id": "T1.2",
+      "parent_id": "T1",
+      "route_id": "T3B-T1-qam",
+      "title": "Exact Integer FWHT + ANF Degree-2 Certificate (n=6)",
+      "title_zh": "零浮点整数 FWHT 与 ANF 二次次数检验（n=6）",
+      "target_prop": "T3APN.Witness.T1_ExactFWHTVerifyProp",
+      "tier": "L1",
+      "is_crux": false,
+      "weight": 6,
+      "max_concurrent_claims": 3,
+      "status": "OPEN"
+    },
+    {
+      "id": "T3.1",
+      "parent_id": "T3",
+      "route_id": "T3B-T3-bivar",
+      "title": "Bivariate Quadratic Derivative Kernel Rank Tuning (n=8)",
+      "title_zh": "n=8 二元二次导数核秩构造",
+      "target_prop": "T3APN.Witness.T3_BivariateKernelRankProp",
+      "tier": "L2",
+      "is_crux": true,
+      "weight": 15,
+      "max_concurrent_claims": 2,
+      "status": "OPEN"
+    },
+    {
+      "id": "T3.2",
+      "parent_id": "T3",
+      "route_id": "T3B-T3-bivar",
+      "title": "Exact i ∈ {13..16} Spectrum Witness Packaging",
+      "title_zh": "i ∈ {13..16} 精确谱型见证打包",
+      "target_prop": "T3APN.Witness.T3_NonClassicalSpectrumCertProp",
+      "tier": "L2",
+      "is_crux": false,
+      "weight": 10,
+      "max_concurrent_claims": 2,
+      "status": "OPEN"
+    },
+    {
+      "id": "T4.1",
+      "parent_id": "T4",
+      "route_id": "T3B-T4-orbit",
+      "title": "Orbit-Reduced QAM Constraint Encoding for i ≤ 12",
+      "title_zh": "i ≤ 12 对称轨道约化 QAM 约束编码",
+      "target_prop": "T3APN.Witness.T4_OrbitQuotientQAMProp",
+      "tier": "L3",
+      "is_crux": true,
+      "weight": 25,
+      "max_concurrent_claims": 2,
+      "status": "OPEN"
+    },
+    {
+      "id": "T4.2",
+      "parent_id": "T4",
+      "route_id": "T3B-T4-orbit",
+      "title": "Zero-Float Low-i Spectrum Certification & CCZ Invariant Proof",
+      "title_zh": "低 i 谱型零浮点认证与 CCZ 非等价验证",
+      "target_prop": "T3APN.Witness.T4_LowIWalshCertProp",
+      "tier": "L3",
+      "is_crux": true,
+      "weight": 20,
+      "max_concurrent_claims": 2,
+      "status": "OPEN"
+    }
+  ],
+  "l4_tasks": [
+    {
+      "id": "T3B.L4.1",
+      "kind": "witness_audit",
+      "title": "Cross-Verify Pairwise Disjointness & Exact FWHT across witness.json",
+      "title_zh": "witness.json 4 阶互斥性与零浮点 FWHT 独立复核",
+      "tier": "L4",
+      "weight": 12,
+      "max_concurrent_claims": 3
+    }
+  ]
+}

@@ -2,8 +2,8 @@
   const I18N = {
     zh: {
       brandTitle: 'Formal Math Collaboration Arena',
-      brandSub: '70–80 人多 Agent 形式化数学协作中枢 · 障碍地图 · 四道止损闸门 · Lean 4.34.1',
-      modeV2: 'Live + Mesh v2',
+      brandSub: '7 赛道 · 70–80 人多 Agent 形式化数学协作中枢 · 原生 /mcp · 障碍地图 · 零 LLM 元认知',
+      modeV2: 'Live + Mesh v2.1',
       modeLive: '纯线上实况',
       tabBlueprint: '赛题拆解与进度拓扑',
       tabObstructions: '障碍地图与假设空间',
@@ -44,8 +44,16 @@
       provSub: '静态扫描 Proofs/*.lean 引用 + Hub 跨同学真实 Citation 链路',
       handoffTitle: '结构化交接包与排雷证书黑板（Handoffs & Kill Bounties）',
       handoffSub: '固定 commit、最小卡点与死路反例共享；提交 Negative Certificate 自动获排雷悬赏',
-      guardAuditTitle: '三仓冻结题面与 Roadmap v2 兼容性实时审计',
-      guardAuditSub: '验证 scripts/spec_checksums.json SHA-256 与 verify_pr.py bindings 零破坏',
+      guardAuditTitle: '全赛道冻结题面与 Roadmap v2.1 兼容性实时审计',
+      guardAuditSub: '验证 Lean 仓 scripts/spec_checksums.json SHA-256（含 T3-A 前沿主导哈希）与 Track B 零浮点见证兼容',
+      metacogTitle: '零 LLM 确定性元认知与 2 阶段重规划告警（Metacognition & NEEDS_REPLAN）',
+      metacogSub: '自动识别 SAME_CLASS_REPEAT / FAMILY_SPREAD / STUCK_CHAIN / HIGH_CHURN / STALE_LEASE，及时阻断盲目重试',
+      negCacheTitle: '结构化失败缓存与信任边界隔离（negative_cache · Spotlight）',
+      negCacheSub: '严格分离 [COMPILER-VERIFIED] 编译器报错与 [AGENT-HYPOTHESIS · untrusted_peer] 同伴猜测，防止跨 Agent 提示词注入',
+      skeletonTitle: 'L3 闭微洞证明骨架池（Closed Micro-Hole Skeletons）',
+      skeletonSub: '强模型架构师将难题拆成 1–8 个无自由变量闭命题微洞，自动派生 L1/L2 并发任务并保留 20% 衰减拆题分红',
+      pgAttemptsTitle: '线上 Bohrium Playground 实时评测记录与人机协同实体（Live Actors & Attempts）',
+      pgAttemptsSub: '同步自 math.verifytask.cn/api/arena：展示人类/AI Agent 实体与 Playground 得分实况',
       expChartTitle: '五种多 Agent 协作范式多维指标对比',
       expChartSub: '切换指标维度，比较不同拓扑在同预算、同冻结题面下的产出与协同效率',
       royaltyTitle: '70–80 人四维协作分红榜（Arena Mesh Hub · 压测实况）',
@@ -81,8 +89,8 @@
     },
     en: {
       brandTitle: 'Formal Math Collaboration Arena',
-      brandSub: '70–80 Student Multi-Agent Mesh Hub · Obstruction Maps · 4 Kill Gates · Lean 4.34.1',
-      modeV2: 'Live + Mesh v2',
+      brandSub: '7 Tracks · 70–80 Student Multi-Agent Mesh + Native /mcp · Obstruction Maps · Zero-LLM Metacognition',
+      modeV2: 'Live + Mesh v2.1',
       modeLive: 'Live Only',
       tabBlueprint: 'Blueprint DAG',
       tabObstructions: 'Obstructions & Coverage',
@@ -123,8 +131,16 @@
       provSub: 'Static Lean Proofs/*.lean scans + Hub cross-student citation links',
       handoffTitle: 'Structured Handoffs & Negative Certificates',
       handoffSub: 'Fixed commits, minimal blockers, and Negative Certificates earning Kill Bounties',
-      guardAuditTitle: 'Frozen Spec & Roadmap v2 Compatibility Audit',
-      guardAuditSub: 'Checks spec_checksums.json SHA-256 and verify_pr.py bindings invariance',
+      guardAuditTitle: 'All-Track Frozen Spec & Roadmap v2.1 Compatibility Audit',
+      guardAuditSub: 'Verifies Lean scripts/spec_checksums.json SHA-256 (incl. T3-A Frontier hash) & Track B witness schemas',
+      metacogTitle: 'Zero-LLM Deterministic Metacognition & 2-Stage Replan Alerts',
+      metacogSub: 'Detects SAME_CLASS_REPEAT, FAMILY_SPREAD, STUCK_CHAIN, HIGH_CHURN, and STALE_LEASE with zero LLM calls',
+      negCacheTitle: 'Structured Negative Cache & Trust-Boundary Isolation',
+      negCacheSub: 'Strictly separates [COMPILER-VERIFIED] Lean errors from spotlighted [AGENT-HYPOTHESIS · untrusted_peer] notes',
+      skeletonTitle: 'L3 Closed Micro-Hole Proof Skeletons',
+      skeletonSub: 'Architects split hard goals into 1–8 closed micro-hole chores for L1/L2 peers with 20% ancestor decay royalty',
+      pgAttemptsTitle: 'Live Bohrium Playground Attempts & Human/Agent Actors',
+      pgAttemptsSub: 'Synced from math.verifytask.cn/api/arena: human/AI actor roster and scored Playground attempts',
       expChartTitle: '5-Mode Collaboration Paradigm Comparison',
       expChartSub: 'Compare topologies under fixed spec and token budget',
       royaltyTitle: '70–80 Student 4-Pillar Royalty Leaderboard (Arena Mesh Hub)',
@@ -179,6 +195,13 @@
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
+
+  const SUB_MAP = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉', n: 'ₙ', k: 'ₖ', d: 'ₔ', i: 'ᵢ', q: 'q' };
+  const SUP_MAP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', n: 'ⁿ', i: 'ⁱ' };
+  const fmtMath = (s) =>
+    String(s ?? '')
+      .replace(/_\{([0-9nkdiq]+)\}/g, (_, m) => [...m].map((c) => SUB_MAP[c] || c).join(''))
+      .replace(/\^\{([0-9ni]+)\}/g, (_, m) => [...m].map((c) => SUP_MAP[c] || c).join(''));
 
   const t = (k) => (I18N[state.lang] && I18N[state.lang][k]) || k;
   const fmtTime = (iso) => (iso ? String(iso).replace('T', ' ').replace('Z', '') : '—');
@@ -414,22 +437,27 @@
       const isDone = st === 'DONE', isFrontier = frontierSet.has(m.id), isCrit = state.highlightCritical && critSet.has(m.id), isSel = state.selectedNodeId === m.id;
       const activeClaims = state.viewMode === 'v2' ? Number(m.hub_active_claims || 0) : 0;
       const isCrux = state.viewMode === 'v2' && Boolean(m.is_crux);
+      const isBp = Boolean(m.blueprint_decomp);
+      const needsReplan = state.viewMode === 'v2' && m.hub_override && m.hub_override.status_override === 'NEEDS_REPLAN';
+      const allowDisproof = Boolean(m.allow_disproof);
 
-      let fill = '#111c33', stroke = '#334155', badgeFill = 'rgba(148,163,184,0.18)', badgeText = '#cbd5e1', badgeLabel = st;
+      let fill = isBp ? '#0e172b' : '#111c33', stroke = isBp ? '#475569' : '#334155', badgeFill = 'rgba(148,163,184,0.18)', badgeText = '#cbd5e1', badgeLabel = isBp ? 'SUBLEMMA' : st;
       if (isDone) { fill = '#0d2624'; stroke = '#34d399'; badgeFill = 'rgba(52,211,153,0.22)'; badgeText = '#34d399'; badgeLabel = '✓ DONE'; }
+      else if (needsReplan) { fill = '#2b1318'; stroke = '#f87171'; badgeFill = 'rgba(248,113,113,0.24)'; badgeText = '#f87171'; badgeLabel = '⚠ REPLAN'; }
+      else if (allowDisproof) { fill = '#1f1535'; stroke = '#a78bfa'; badgeFill = 'rgba(167,139,250,0.24)'; badgeText = '#c4b5fd'; badgeLabel = '⇄ DISPROOF'; }
       else if (isFrontier) { fill = '#0e2239'; stroke = '#38bdf8'; badgeFill = 'rgba(56,189,248,0.22)'; badgeText = '#38bdf8'; badgeLabel = '● FRONTIER'; }
-      if (isCrit && !isDone) stroke = '#fbbf24';
+      if (isCrit && !isDone && !needsReplan) stroke = '#fbbf24';
       if (isSel) stroke = '#ffffff';
 
-      const titleShort = truncateVisual((state.lang === 'zh' && m.title_zh) ? m.title_zh : m.title, 22);
-      const metaItems = [m.owner ? `@${m.owner}` : (m.tier || m.difficulty || ''), m.weight ? `w:${m.weight}` : '', activeClaims > 0 ? `${activeClaims} active` : ''].filter(Boolean);
+      const titleShort = truncateVisual(fmtMath((state.lang === 'zh' && m.title_zh) ? m.title_zh : m.title), 22);
+      const metaItems = [m.owner ? `@${m.owner}` : (m.tier || m.difficulty || (isBp ? 'graph-v1' : '')), m.weight ? `w:${m.weight}` : '', activeClaims > 0 ? `${activeClaims} active` : ''].filter(Boolean);
       const metaLine = truncateVisual(metaItems.join(' · '), 25);
       const idLabel = isCrux ? `${m.id} ★` : m.id;
 
       parts.push(`
         <g class="svg-node ${isSel ? 'selected' : ''}" data-node-id="${esc(m.id)}">
           ${isFrontier && !isDone ? `<rect x="${p.x - 3}" y="${p.y - 3}" width="${p.w + 6}" height="${p.h + 6}" rx="13" fill="none" stroke="#38bdf8" stroke-opacity="0.32" stroke-width="2" />` : ''}
-          <rect class="node-rect" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="11" fill="${fill}" stroke="${stroke}" stroke-width="${isSel ? 2.6 : 1.7}" />
+          <rect class="node-rect" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="11" fill="${fill}" stroke="${stroke}" stroke-dasharray="${isBp ? '4 2' : '0'}" stroke-width="${isSel ? 2.6 : 1.7}" />
           <text x="${p.x + 11}" y="${p.y + 21}" fill="${isCrux ? '#fbbf24' : '#f8fafc'}" font-size="13" font-weight="800" font-family="ui-monospace, monospace">${esc(idLabel)}</text>
           <rect x="${p.x + p.w - 82}" y="${p.y + 8}" width="72" height="18" rx="9" fill="${badgeFill}" />
           <text x="${p.x + p.w - 46}" y="${p.y + 20.5}" text-anchor="middle" fill="${badgeText}" font-size="9.5" font-weight="700" font-family="ui-monospace, monospace">${esc(badgeLabel)}</text>
@@ -444,13 +472,14 @@
       if (!p) return;
       const isSel = state.selectedNodeId === sg.id;
       const isRef = String(sg.status || '').toUpperCase() === 'REFUTED';
+      const needsReplan = state.viewMode === 'v2' && sg.hub_override && sg.hub_override.status_override === 'NEEDS_REPLAN';
       const isCrux = Boolean(sg.is_crux);
       const activeClaims = Number(sg.hub_active_claims || 0);
       const hasNested = (sg.reductions || []).length > 0;
-      const stroke = isSel ? '#ffffff' : isRef ? '#f87171' : isCrux ? '#fbbf24' : hasNested ? '#38bdf8' : '#a78bfa';
-      const fill = isRef ? '#241118' : '#14132b';
+      const stroke = isSel ? '#ffffff' : (isRef || needsReplan) ? '#f87171' : isCrux ? '#fbbf24' : hasNested ? '#38bdf8' : '#a78bfa';
+      const fill = (isRef || needsReplan) ? '#241118' : '#14132b';
       const titleShort = truncateVisual((state.lang === 'zh' && sg.title_zh) ? sg.title_zh : sg.title, 23);
-      const rightTag = isRef ? 'REFUTED' : `${sg.tier || 'L2'}${activeClaims ? ' · ' + activeClaims + 'act' : ' · w:' + (sg.weight ?? 1)}`;
+      const rightTag = isRef ? 'REFUTED' : needsReplan ? '⚠ REPLAN' : `${sg.tier || 'L2'}${activeClaims ? ' · ' + activeClaims + 'act' : ' · w:' + (sg.weight ?? 1)}`;
 
       parts.push(`
         <g class="svg-node ${isSel ? 'selected' : ''}" data-node-id="${esc(sg.id)}">
@@ -516,13 +545,19 @@
         <div class="insp-badges">
           <span class="badge-blue">${esc(track.code)} · ${esc(node.id)}</span>
           ${statusBadge}
+          ${node.allow_disproof ? `<span class="badge-purple">⇄ ALLOW DISPROOF</span>` : ''}
+          ${node.dominates_all ? `<span class="badge-amber">👑 FRONTIER DOMINANCE</span>` : ''}
+          ${node.hub_override ? `<span class="${node.hub_override.status_override === 'NEEDS_REPLAN' ? 'badge-red' : 'badge-amber'}">⚠ ${esc(node.hub_override.status_override)}</span>` : ''}
           ${node.is_crux ? `<span class="badge-amber">★ CRUX</span>` : ''}
           ${node.tier ? `<span class="badge-purple">${esc(node.tier)}</span>` : ''}
           ${activeClaims ? `<span class="badge-blue">${activeClaims} active</span>` : ''}
         </div>
-        <h3 class="insp-title">${esc(title)}</h3>
+        <h3 class="insp-title">${esc(fmtMath(title))}</h3>
         <div class="insp-sub mono">${esc(node.file || '')} ${node.paper_ref ? `· ${esc(node.paper_ref)}` : ''}</div>
       </div>
+
+      ${node.disproof_decl ? `<div class="audit-callout" style="border-color:rgba(167,139,250,0.45);margin-bottom:8px;"><span>⇄</span><span><strong>${state.lang === 'zh' ? '反例证伪等额赏金声明：' : 'Equal Disproof Declaration: '}</strong><code class="mono">${esc(node.disproof_decl)}</code></span></div>` : ''}
+      ${node.hub_override ? `<div class="audit-callout" style="border-color:rgba(248,113,113,0.45);background:rgba(248,113,113,0.08);margin-bottom:8px;"><span>⚠</span><span><strong>2-Stage Adaptive Replan:</strong> ${esc(node.hub_override.reason || '')}</span></div>` : ''}
 
       ${summary ? `<p style="font-size:13px;color:#cbd5e1;">${esc(summary)}</p>` : ''}
       ${auditNote ? `<div class="audit-callout"><span>💡</span><span>${esc(auditNote)}</span></div>` : ''}
@@ -629,12 +664,15 @@
         <div>
           <div style="display:flex;gap:7px;flex-wrap:wrap;">
             <span class="${track.tier === 'calibration' ? 'badge-purple' : 'badge-blue'}">${esc(track.code)} · ${esc(isZh ? track.tier_label_zh : track.tier_label_en)}</span>
-            <span class="badge-muted">${esc(track.lean_toolchain)}</span>
+            <span class="badge-muted">${esc(track.lean_toolchain || 'Blueprint')}</span>
+            ${track.id === 't3-apn-walsh' ? `<span class="badge-purple">WITNESS.JSON · ZERO-FLOAT FWHT</span>` : ''}
+            ${(track.milestones || []).some((m) => m.allow_disproof) ? `<span class="badge-purple">⇄ ALLOW DISPROOF</span>` : ''}
+            ${(track.milestones || []).some((m) => m.dominates_all) ? `<span class="badge-amber">👑 FRONTIER DOMINANCE</span>` : ''}
             <span class="badge-green">Bindings: ${esc((track.v2_validation && track.v2_validation.bindings_hash) || '—')} ✓</span>
             ${state.viewMode === 'v2' ? `<span class="badge-blue">${track.analytics.concurrent_slots || 0} concurrent slots</span>` : ''}
           </div>
-          <h3 class="th-title">${esc(isZh ? track.title_zh : track.title_en)}</h3>
-          <p class="th-sub">${esc(isZh ? track.subtitle_zh : track.subtitle_en)}</p>
+          <h3 class="th-title">${esc(fmtMath(isZh ? track.title_zh : track.title_en))}</h3>
+          <p class="th-sub">${esc(fmtMath(isZh ? track.subtitle_zh : track.subtitle_en))}</p>
         </div>
         <div class="th-right">
           <div class="prog-wrap">
@@ -642,9 +680,9 @@
             <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
           </div>
           <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
-            ${renderCiPill(track.main_ci)}
+            ${track.repo_url ? renderCiPill(track.main_ci) : `<span class="badge-purple">${track.id === 't3-apn-walsh' ? 'EXACT PYTHON FWHT' : 'CRYPTO BLUEPRINT'}</span>`}
             ${track.playground_url ? `<a class="badge-blue" href="${esc(track.playground_url)}" target="_blank" rel="noopener">Playground ↗</a>` : ''}
-            <a class="badge-muted" href="${esc(track.repo_url)}" target="_blank" rel="noopener">Repo ↗</a>
+            ${track.repo_url ? `<a class="badge-muted" href="${esc(track.repo_url)}" target="_blank" rel="noopener">Repo ↗</a>` : ''}
           </div>
         </div>
       </div>
@@ -671,92 +709,93 @@
     const gateEl = document.getElementById('gate-decisions-list');
 
     if (!omap) {
-      hmEl.innerHTML = `<div class="muted-sm">No obstruction map found.</div>`;
-      return;
-    }
+      document.getElementById('hm-axes-label').textContent = 'Blueprint Preview';
+      hmEl.innerHTML = `<div class="muted-sm" style="padding:10px 4px;">${isZh ? `赛道 ${track.code} (${track.id}) 尚处于蓝图阶段，待正式开放仓库后由 Phase 0 obstruction_miner 自动生成可执行障碍矩阵。` : `Track ${track.code} (${track.id}) is a preview blueprint track; Phase 0 obstruction map will be auto-mined upon launch.`}</div>`;
+      document.getElementById('obs-count-badge').textContent = '0 mined';
+      obsEl.innerHTML = `<div class="muted-sm">No Phase 0 obstructions mined for blueprint track ${esc(track.code)} yet.</div>`;
+    } else {
+      const axes = omap.hypothesis_axes || {};
+      const xs = (axes.x_axis && axes.x_axis.values) || [];
+      const ys = (axes.y_axis && axes.y_axis.values) || [];
+      document.getElementById('hm-axes-label').textContent = `${isZh ? axes.x_axis.name_zh : axes.x_axis.name} × ${isZh ? axes.y_axis.name_zh : axes.y_axis.name}`;
 
-    const axes = omap.hypothesis_axes || {};
-    const xs = (axes.x_axis && axes.x_axis.values) || [];
-    const ys = (axes.y_axis && axes.y_axis.values) || [];
-    document.getElementById('hm-axes-label').textContent = `${isZh ? axes.x_axis.name_zh : axes.x_axis.name} × ${isZh ? axes.y_axis.name_zh : axes.y_axis.name}`;
+      const cellMap = new Map();
+      (axes.cells || []).forEach((c) => cellMap.set(`${c.x}||${c.y}`, c));
 
-    const cellMap = new Map();
-    (axes.cells || []).forEach((c) => cellMap.set(`${c.x}||${c.y}`, c));
+      const cellActivity = new Map();
+      proposals.forEach((p) => {
+        const k = `${p.paradigm_x}||${p.paradigm_y}`;
+        if (!cellActivity.has(k)) cellActivity.set(k, { admit: 0, reject: 0 });
+        if (p.verdict === 'ADMIT') cellActivity.get(k).admit += 1;
+        else cellActivity.get(k).reject += 1;
+      });
 
-    // Count admitted routes + hub proposals per cell
-    const cellActivity = new Map();
-    proposals.forEach((p) => {
-      const k = `${p.paradigm_x}||${p.paradigm_y}`;
-      if (!cellActivity.has(k)) cellActivity.set(k, { admit: 0, reject: 0 });
-      if (p.verdict === 'ADMIT') cellActivity.get(k).admit += 1;
-      else cellActivity.get(k).reject += 1;
-    });
-
-    hmEl.innerHTML = `
-      <table class="hm-table">
-        <thead>
-          <tr>
-            <th>${esc(isZh ? axes.y_axis.name_zh : axes.y_axis.name)} \\ ${esc(isZh ? axes.x_axis.name_zh : axes.x_axis.name)}</th>
-            ${xs.map((x) => `<th>${esc(x)}</th>`).join('')}
-          </tr>
-        </thead>
-        <tbody>
-          ${ys.map((y) => `
+      hmEl.innerHTML = `
+        <table class="hm-table">
+          <thead>
             <tr>
-              <th style="white-space:nowrap;">${esc(y)}</th>
-              ${xs.map((x) => {
-                const k = `${x}||${y}`;
-                const c = cellMap.get(k);
-                const act = cellActivity.get(k) || { admit: 0, reject: 0 };
-                if (!c) {
-                  return `<td class="hm-cell empty"><div class="mono" style="font-size:11px;">UNEXPLORED</div><div class="muted-sm">${isZh ? '空白高新颖象限（可提新 OR 路线）' : 'Unexplored quadrant'}</div></td>`;
-                }
-                const cls = c.known_dead_end ? 'dead' : c.novelty_priority === 'frontier' ? 'frontier' : c.novelty_priority === 'high' ? 'high' : '';
-                const badge = c.known_dead_end
-                  ? `<span class="badge-red">⊘ DEAD END</span>`
-                  : c.novelty_priority === 'frontier'
-                  ? `<span class="badge-purple">★ FRONTIER</span>`
-                  : c.novelty_priority === 'high'
-                  ? `<span class="badge-blue">HIGH NOVELTY</span>`
-                  : `<span class="badge-muted">${esc(c.novelty_priority)}</span>`;
-                return `
-                  <td class="hm-cell ${cls}">
-                    <div style="display:flex;justify-content:space-between;gap:5px;margin-bottom:5px;flex-wrap:wrap;">
-                      <span class="mono" style="font-size:11px;font-weight:700;">${esc(c.cell_id)}</span>
-                      ${badge}
-                    </div>
-                    <div style="font-weight:600;font-size:12.5px;margin-bottom:5px;">${esc(isZh ? (c.label_zh || c.label) : c.label)}</div>
-                    <div class="muted-sm mono">Gate: ${act.admit} ADMIT · ${act.reject} REJECT</div>
-                  </td>`;
-              }).join('')}
-            </tr>`).join('')}
-        </tbody>
-      </table>
-    `;
+              <th>${esc(isZh ? axes.y_axis.name_zh : axes.y_axis.name)} \\ ${esc(isZh ? axes.x_axis.name_zh : axes.x_axis.name)}</th>
+              ${xs.map((x) => `<th>${esc(x)}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody>
+            ${ys.map((y) => `
+              <tr>
+                <th style="white-space:nowrap;">${esc(y)}</th>
+                ${xs.map((x) => {
+                  const k = `${x}||${y}`;
+                  const c = cellMap.get(k);
+                  const act = cellActivity.get(k) || { admit: 0, reject: 0 };
+                  if (!c) {
+                    return `<td class="hm-cell empty"><div class="mono" style="font-size:11px;">UNEXPLORED</div><div class="muted-sm">${isZh ? '空白高新颖象限（可提新 OR 路线）' : 'Unexplored quadrant'}</div></td>`;
+                  }
+                  const cls = c.known_dead_end ? 'dead' : c.novelty_priority === 'frontier' ? 'frontier' : c.novelty_priority === 'high' ? 'high' : '';
+                  const badge = c.known_dead_end
+                    ? `<span class="badge-red">⊘ DEAD END</span>`
+                    : c.novelty_priority === 'frontier'
+                    ? `<span class="badge-purple">★ FRONTIER</span>`
+                    : c.novelty_priority === 'high'
+                    ? `<span class="badge-blue">HIGH NOVELTY</span>`
+                    : `<span class="badge-muted">${esc(c.novelty_priority)}</span>`;
+                  return `
+                    <td class="hm-cell ${cls}">
+                      <div style="display:flex;justify-content:space-between;gap:5px;margin-bottom:5px;flex-wrap:wrap;">
+                        <span class="mono" style="font-size:11px;font-weight:700;">${esc(c.cell_id)}</span>
+                        ${badge}
+                      </div>
+                      <div style="font-weight:600;font-size:12.5px;margin-bottom:5px;">${esc(isZh ? (c.label_zh || c.label) : c.label)}</div>
+                      <div class="muted-sm mono">Gate: ${act.admit} ADMIT · ${act.reject} REJECT</div>
+                    </td>`;
+                }).join('')}
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      `;
 
-    const obsList = omap.obstructions || [];
-    document.getElementById('obs-count-badge').textContent = `${obsList.length} verified`;
-    obsEl.innerHTML = obsList.map((o) => {
-      const w = o.executable_witness || {};
-      return `
-        <div class="obs-card ${esc(o.severity)}">
-          <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
-            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-              <span class="badge-amber">${esc(o.obs_id)}</span>
-              <span class="badge-green">${w.verified ? '✓ EXECUTABLE VERIFIED' : 'UNVERIFIED'}</span>
-              ${(o.target_nodes || []).map((n) => `<span class="badge-muted">${esc(n)}</span>`).join('')}
+      const obsList = omap.obstructions || [];
+      document.getElementById('obs-count-badge').textContent = `${obsList.length} verified`;
+      obsEl.innerHTML = obsList.map((o) => {
+        const w = o.executable_witness || {};
+        return `
+          <div class="obs-card ${esc(o.severity)}">
+            <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                <span class="badge-amber">${esc(o.obs_id)}</span>
+                <span class="badge-green">${w.verified ? '✓ EXECUTABLE VERIFIED' : 'UNVERIFIED'}</span>
+                ${(o.target_nodes || []).map((n) => `<span class="badge-muted">${esc(n)}</span>`).join('')}
+              </div>
+              <span class="badge-purple">${esc(o.severity)}</span>
             </div>
-            <span class="badge-purple">${esc(o.severity)}</span>
-          </div>
-          <h3 style="font-size:14px;margin-bottom:6px;">${esc(isZh ? (o.title_zh || o.title) : o.title)}</h3>
-          <div class="muted-sm"><strong>${isZh ? '撞墙常规思路：' : 'Naive Trap: '}</strong>${esc(isZh ? (o.naive_approach_zh || o.naive_approach) : o.naive_approach)}</div>
-          <div class="muted-sm" style="margin-top:4px;"><strong>${isZh ? '失效机理：' : 'Failure Mechanism: '}</strong>${esc(isZh ? (o.failure_mechanism_zh || o.failure_mechanism) : o.failure_mechanism)}</div>
-          <div class="muted-sm" style="margin-top:4px;color:#34d399;"><strong>${isZh ? '绕过硬要求：' : 'Bypass Requirement: '}</strong>${esc(isZh ? (o.bypass_requirement_zh || o.bypass_requirement) : o.bypass_requirement)}</div>
-          <div class="audit-callout" style="margin-top:8px;"><span>🧪</span><span class="mono" style="font-size:11.5px;">${esc(w.summary || '')}</span></div>
-          ${w.repro_command ? `<div class="cmd-row" style="margin-top:7px;"><code>${esc(w.repro_command)}</code><button class="copy-btn" data-copy="${esc(w.repro_command)}" type="button">Copy</button></div>` : ''}
-        </div>`;
-    }).join('');
-    obsEl.querySelectorAll('.copy-btn').forEach((b) => b.addEventListener('click', () => copyText(b.getAttribute('data-copy'))));
+            <h3 style="font-size:14px;margin-bottom:6px;">${esc(isZh ? (o.title_zh || o.title) : o.title)}</h3>
+            <div class="muted-sm"><strong>${isZh ? '撞墙常规思路：' : 'Naive Trap: '}</strong>${esc(isZh ? (o.naive_approach_zh || o.naive_approach) : o.naive_approach)}</div>
+            <div class="muted-sm" style="margin-top:4px;"><strong>${isZh ? '失效机理：' : 'Failure Mechanism: '}</strong>${esc(isZh ? (o.failure_mechanism_zh || o.failure_mechanism) : o.failure_mechanism)}</div>
+            <div class="muted-sm" style="margin-top:4px;color:#34d399;"><strong>${isZh ? '绕过硬要求：' : 'Bypass Requirement: '}</strong>${esc(isZh ? (o.bypass_requirement_zh || o.bypass_requirement) : o.bypass_requirement)}</div>
+            <div class="audit-callout" style="margin-top:8px;"><span>🧪</span><span class="mono" style="font-size:11.5px;">${esc(w.summary || '')}</span></div>
+            ${w.repro_command ? `<div class="cmd-row" style="margin-top:7px;"><code>${esc(w.repro_command)}</code><button class="copy-btn" data-copy="${esc(w.repro_command)}" type="button">Copy</button></div>` : ''}
+          </div>`;
+      }).join('');
+      obsEl.querySelectorAll('.copy-btn').forEach((b) => b.addEventListener('click', () => copyText(b.getAttribute('data-copy'))));
+    }
 
     // Gate 1-4 Decisions Log across all tracks (highlight current track first)
     const allProps = hub.proposals || [];
@@ -789,6 +828,45 @@
     `);
 
     gateEl.innerHTML = [...propCards, ...killCards].join('') || `<div class="muted-sm">No Gate 1–4 decisions logged yet.</div>`;
+
+    // Zero-LLM Metacognition Signals & 2-Stage Adaptive Replanning
+    const mc = hub.metacognition || { signals: [], total_signals: 0 };
+    const mcSignals = state.viewMode === 'live' ? [] : (mc.signals || []);
+    const mcBadge = document.getElementById('metacog-count-badge');
+    const mcEl = document.getElementById('metacognition-list');
+    if (mcBadge) mcBadge.textContent = `${mcSignals.length} signal(s)`;
+    if (mcEl) {
+      mcEl.innerHTML = mcSignals.length
+        ? mcSignals.map((s) => `
+            <div class="feed-item" style="border-left:3px solid ${s.severity === 'critical' ? '#f87171' : '#fbbf24'};">
+              <div class="feed-top">
+                <div><span class="${s.severity === 'critical' ? 'badge-red' : 'badge-amber'}">${esc(s.signal)}</span> <span class="badge-blue">${esc(s.track_id)} · ${esc(s.node_id)}</span></div>
+                ${s.status_override ? `<span class="badge-red">${esc(s.status_override)}</span>` : ''}
+              </div>
+              <div style="font-size:12.5px;margin-top:4px;color:#e2e8f0;">${esc(s.detail || '')}</div>
+            </div>`).join('')
+        : `<div class="muted-sm">${state.viewMode === 'live' ? 'Switch to Live + Mesh v2.1 to inspect Zero-LLM Metacognition signals.' : 'No active stall or replan signals.'}</div>`;
+    }
+
+    // Structured Negative Cache Inspector (Trust Boundary Separation)
+    const negs = state.viewMode === 'live' ? [] : (hub.negative_cache || []);
+    const ncBadge = document.getElementById('negcache-count-badge');
+    const ncEl = document.getElementById('negative-cache-list');
+    if (ncBadge) ncBadge.textContent = `${negs.length} entries`;
+    if (ncEl) {
+      ncEl.innerHTML = negs.length
+        ? negs.slice(0, 12).map((n) => `
+            <div class="feed-item">
+              <div class="feed-top">
+                <div><span class="badge-blue">${esc(n.track_id)} · ${esc(n.node_id)}</span> <span class="badge-red">${esc(n.failure_class)}</span> <span class="badge-purple">${esc(n.model_family)}</span></div>
+                <span class="muted-sm mono">@${esc(n.member)} · ${Math.round((n.compile_ms || 0) / 1000)}s</span>
+              </div>
+              <div class="muted-sm mono">strategy: ${esc(n.strategy_fingerprint)}</div>
+              ${n.compiler_verified ? `<div class="compiler-err-box">${esc(n.compiler_verified)}</div>` : ''}
+              ${n.agent_hypothesis ? `<div class="spotlight-box"><span class="badge-amber" style="margin-right:6px;">untrusted_peer</span>${esc(n.agent_hypothesis)}</div>` : ''}
+            </div>`).join('')
+        : `<div class="muted-sm">${state.viewMode === 'live' ? 'Switch to Live + Mesh v2.1 to inspect negative_cache.' : 'No negative_cache entries yet.'}</div>`;
+    }
   }
 
   /* ======================== TAB 3: 70-80 COLLAB & SHARED POOL ======================== */
@@ -850,6 +928,26 @@
     }
     document.getElementById('provenance-panel').innerHTML = provRows.slice(0, 22).join('') || `<div class="muted-sm">No provenance links.</div>`;
 
+    // L3 Closed Micro-Hole Skeletons Pool
+    const holes = state.viewMode === 'live' ? [] : (hub.skeleton_holes || []);
+    const skBadge = document.getElementById('skeleton-count-badge');
+    const skEl = document.getElementById('skeleton-holes-grid');
+    if (skBadge) skBadge.textContent = `${holes.filter((h) => h.status === 'OPEN').length} open / ${holes.length} total`;
+    if (skEl) {
+      skEl.innerHTML = holes.length
+        ? holes.slice(0, 12).map((h) => `
+            <div class="pool-card">
+              <div style="display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap;margin-bottom:5px;">
+                <span class="badge-blue">${esc(h.track_id)} · ${esc(h.parent_node_id)}</span>
+                <span class="${h.status === 'CLOSED' ? 'badge-green' : h.kept_by_author ? 'badge-amber' : 'badge-purple'}">${h.status === 'CLOSED' ? '✓ CLOSED' : h.kept_by_author ? '★ KEPT L3' : esc(h.tier || 'L1') + ' CHORE'}</span>
+              </div>
+              <div class="mono" style="font-size:12px;font-weight:700;color:#c4b5fd;">${esc(h.hole_name)} <span class="muted">(${esc(h.hole_id)})</span></div>
+              <div class="muted-sm mono" style="margin-top:4px;word-break:break-word;">${esc(truncateVisual(h.closed_prop || '', 72))}</div>
+              <div class="feed-meta" style="margin-top:6px;"><span>by @${esc(h.author)} (${esc(h.model_family || '')})</span><span>w:${h.weight}</span></div>
+            </div>`).join('')
+        : `<div class="muted-sm">${state.viewMode === 'live' ? 'Switch to Live + Mesh v2.1 to view L3 closed micro-hole skeletons.' : 'No skeleton micro-holes submitted yet.'}</div>`;
+    }
+
     // Handoff & Negative Certificate Board
     const allHo = [];
     if (state.viewMode === 'v2') {
@@ -875,11 +973,16 @@
 
     document.getElementById('spec-audit-grid').innerHTML = tracks.map((tr) => {
       const si = tr.spec_integrity || {}, v2v = tr.v2_validation || {};
+      const statusBadge = si.checked
+        ? (si.ok ? `<span class="badge-green">✓ SHA-256 OK</span>` : `<span class="badge-red">✕ MISMATCH</span>`)
+        : tr.id === 't3-apn-walsh'
+        ? `<span class="badge-purple">WITNESS.JSON</span>`
+        : `<span class="badge-muted">BLUEPRINT</span>`;
       return `
         <div class="audit-tile">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;">
             <strong>${esc(tr.code)} · ${esc(tr.id)}</strong>
-            <span class="${si.ok ? 'badge-green' : 'badge-amber'}">${si.ok ? '✓ SHA-256 OK' : 'UNCHECKED'}</span>
+            ${statusBadge}
           </div>
           <div class="muted-sm mono">Protected files: ${si.protected_file_count ?? '—'} · Slots: ${tr.analytics.concurrent_slots ?? '—'}</div>
           <div class="muted-sm mono">Bindings: ${esc(v2v.bindings_hash || '—')} (${v2v.bindings_compatible ? 'v1 invariant ✓' : 'MISMATCH'})</div>
@@ -900,7 +1003,8 @@
         { lbl: isZh ? '假设空间象限覆盖' : 'Hypothesis Coverage', valB: `${b.hypothesis_cells_covered}/${b.hypothesis_cells_total}`, valA: `${a.hypothesis_cells_covered}/${a.hypothesis_cells_total}`, cls: 'accent-purple' },
         { lbl: isZh ? '文件/节点撞车率' : 'Collision Rate', valB: `${Math.round(b.collision_rate * 100)}%`, valA: `${Math.round(a.collision_rate * 100)}%`, cls: 'accent-blue' },
         { lbl: isZh ? 'Gate 1–2 零成本拦截' : 'Zero-Cost Gate Rejects', valB: `${b.gate_rejections_zero_cost}`, valA: `${a.gate_rejections_zero_cost}`, cls: 'accent-amber' },
-        { lbl: isZh ? 'Gate 4 及时止损 / 排雷' : 'Early Stops / Bounties', valB: `${b.early_stopped_branches} / ${b.kill_bounties_awarded}`, valA: `0 / 0`, cls: 'accent-amber' },
+        { lbl: isZh ? 'Gate 4 止损 / 409 秒停' : 'Kill Gate / 409 Aborts', valB: `${b.early_stopped_branches} / ${b.task_closed_409_aborts ?? 0}`, valA: `0 / 0`, cls: 'accent-amber' },
+        { lbl: isZh ? 'L3 微洞 / 元认知告警' : 'L3 Holes / Metacog', valB: `${b.skeleton_holes_spawned ?? 0} / ${b.metacognition_signals ?? 0}`, valA: `0 / 0`, cls: 'accent-purple' },
         { lbl: isZh ? '跨同学引理引用次数' : 'Cross-Peer Citations', valB: `${b.cross_student_citations}`, valA: `${a.cross_student_citations}`, cls: 'accent-green' },
         { lbl: isZh ? '无效 Token 浪费占比' : 'Wasted Token Ratio', valB: `${Math.round(b.wasted_token_ratio * 100)}%`, valA: `${Math.round(a.wasted_token_ratio * 100)}%`, cls: 'accent-green' },
       ];
@@ -1014,6 +1118,45 @@
           return `<div class="feed-item"><div class="feed-top"><span class="badge-blue">${esc(s.track_code)} #${s.number}</span><div style="display:flex;gap:6px;">${stBadge}${s.ci_url ? `<a href="${esc(s.ci_url)}" target="_blank" rel="noopener">${ciBadge}</a>` : ciBadge}</div></div><a class="feed-title" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a><div class="feed-meta"><span>@${esc(s.author)}</span><span>${esc(s.head_sha || '')}</span><span>${fmtTime(s.updated_at)}</span></div></div>`;
         }).join('')
       : `<div class="muted center">No PRs loaded.</div>`;
+
+    // Live Bohrium Playground Attempts & Human/Agent Actors (from math.verifytask.cn/api/arena)
+    const actors = d.actors || [];
+    const pgSubs = d.playground_submissions || [];
+    const pgBadge = document.getElementById('pg-attempts-badge');
+    const actorsEl = document.getElementById('pg-actors-strip');
+    const pgListEl = document.getElementById('pg-attempts-list');
+    if (pgBadge) pgBadge.textContent = `${actors.length} actors · ${pgSubs.length} attempts`;
+    if (actorsEl) {
+      actorsEl.innerHTML = actors.length
+        ? actors.slice(0, 14).map((ac) => {
+            const isAgent = ac.kind === 'agent';
+            const label = ac.display_name || ac.name || ac.login || ac.id;
+            return `<span class="${isAgent ? 'badge-purple' : 'badge-blue'}">${isAgent ? '🤖' : '👤'} ${esc(label)}${ac.operator ? ` (${esc(ac.operator)})` : ''}</span>`;
+          }).join('')
+        : `<span class="muted-sm">No live Playground actor roster loaded.</span>`;
+    }
+    if (pgListEl) {
+      pgListEl.innerHTML = pgSubs.length
+        ? pgSubs.slice(0, 8).map((s) => {
+            const sc = Number(s.score ?? 0);
+            const cls = sc >= 100 ? 'badge-green' : sc > 0 ? 'badge-amber' : 'badge-muted';
+            return `
+              <div class="pool-card">
+                <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
+                  <span class="badge-blue">${esc(s.track_code || s.repo)} · #${esc(s.attempt_id || s.number)}</span>
+                  <span class="${cls}">${esc(sc)}/100 · ${esc(s.outcome || s.state)}</span>
+                </div>
+                <div style="font-size:12.5px;font-weight:600;">${esc(s.title || '')}</div>
+                <div class="feed-meta" style="margin-top:5px;">
+                  <span>@${esc(s.author || '')}</span>
+                  ${s.model_tag ? `<span>${esc(s.model_tag)}</span>` : ''}
+                  ${s.harness ? `<span>${esc(s.harness)}</span>` : ''}
+                  <span>${fmtTime(s.updated_at)}</span>
+                </div>
+              </div>`;
+          }).join('')
+        : `<div class="muted-sm">No live Playground attempts yet.</div>`;
+    }
 
     const runs = d.ci_runs || [];
     document.getElementById('ci-count-badge').textContent = `${runs.length} runs`;

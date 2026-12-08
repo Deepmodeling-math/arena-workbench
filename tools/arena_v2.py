@@ -29,6 +29,7 @@ from typing import Any
 from .lean_parser import scan_repo_lean
 from .verify_reduction_tree import (
     canonical_roadmap_bindings_hash,
+    canonical_roadmap_bindings_hash_frontier,
     evaluate_and_or_tree,
     validate_roadmap_v2,
 )
@@ -78,6 +79,62 @@ TRACK_DEFAULTS = {
         "repo_url": "https://github.com/Deepmodeling-math/t2-crypto",
         "playground_url": None,
     },
+    "t3-qinfo-zauner": {
+        "code": "T3-A",
+        "tier": "main",
+        "tier_label_en": "Track A · Quantum Info (Lean 4)",
+        "tier_label_zh": "Track A · 量子信息（Lean 4）",
+        "title_en": "Zauner's Conjecture: Weyl–Heisenberg SIC-POVM",
+        "title_zh": "Zauner 猜想：Weyl–Heisenberg SIC-POVM",
+        "subtitle_en": "Track A (Lean 4) · arXiv:2405.14123 & 2501.03970 · 4-Tier Frontier-Dominated Architecture",
+        "subtitle_zh": "Track A（Lean 4）· 4 阶前沿主导架构（d=2 基准 / Bos–Waldron 充要性 / Zauner 开放猜想）",
+        "points_per_milestone": 200,
+        "repo_full": "Deepmodeling-math/t3-qinfo-zauner",
+        "repo_url": "https://github.com/Deepmodeling-math/t3-qinfo-zauner",
+        "playground_url": "https://play.bohrium.com/challenges/zauner-s-conjecture-weyl-heisenberg-sic-povm-fiduc-d09f80e1",
+    },
+    "t3-apn-walsh": {
+        "code": "T3-B",
+        "tier": "main",
+        "tier_label_en": "Track B · Exact Algebraic Witness",
+        "tier_label_zh": "Track B · 二次 APN Walsh 谱",
+        "title_en": "Walsh Amplitude Distributions of Quadratic APN Functions over 𝔽_{2}^{n}",
+        "title_zh": "𝔽_{2}^{n} 上二次 APN 函数的 Walsh 振幅分布",
+        "subtitle_en": "Track B (Exact Zero-Float FWHT) · arXiv:2510.12008 · 4 Pairwise-Disjoint Witness Tiers",
+        "subtitle_zh": "Track B（零浮点精确 FWHT 校验）· arXiv:2510.12008 · 4 阶互斥见证架构",
+        "points_per_milestone": 200,
+        "repo_full": None,
+        "repo_url": None,
+        "playground_url": "https://play.bohrium.com/challenges/walsh-amplitude-distributions-of-quadratic-apn-fun-018d7fea",
+    },
+    "t4-pubkey-ecc": {
+        "code": "T4",
+        "tier": "blueprint",
+        "tier_label_en": "Crypto Blueprint · Public-Key & ECC",
+        "tier_label_zh": "密码蓝图 · 公钥密码与椭圆曲线",
+        "title_en": "Modern Public-Key Cryptography & Elliptic Curves",
+        "title_zh": "现代公钥密码与椭圆曲线基础",
+        "subtitle_en": "RSA / CRT / Diffie–Hellman / Elliptic Curve Group Law & Pairings",
+        "subtitle_zh": "RSA / CRT / Diffie–Hellman / 椭圆曲线群律与双线性配对",
+        "points_per_milestone": 200,
+        "repo_full": None,
+        "repo_url": None,
+        "playground_url": None,
+    },
+    "t5-sym-zk": {
+        "code": "T5",
+        "tier": "blueprint",
+        "tier_label_en": "Crypto Blueprint · Symmetric & ZK",
+        "tier_label_zh": "密码蓝图 · 对称密码与零知识证明",
+        "title_en": "Symmetric Ciphers, Hashing & Zero-Knowledge Soundness",
+        "title_zh": "对称密码、哈希与零知识证明可靠性",
+        "subtitle_en": "AES S-Box / Wide Trail / Merkle–Damgård / Schwartz–Zippel / Sigma & FRI",
+        "subtitle_zh": "AES S 盒 / 宽轨迹 / 哈希绑定 / Schwartz–Zippel / Sigma 与 FRI",
+        "points_per_milestone": 200,
+        "repo_full": None,
+        "repo_url": None,
+        "playground_url": None,
+    },
 }
 
 
@@ -89,14 +146,14 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def fetch_live_arena(timeout: float = 8.0) -> tuple[dict | None, str]:
+def fetch_live_arena(timeout: float = 6.0) -> tuple[dict | None, str]:
     """Fetch live production JSON from math.verifytask.cn/api/arena with verified TLS."""
     req = urllib.request.Request(
         LIVE_API_URL,
-        headers={"User-Agent": "Deepmodeling-Math-Arena-Workbench/2.0"},
+        headers={"User-Agent": "Deepmodeling-Math-Arena-Workbench/2.1"},
     )
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with urllib.request.urlopen(req, timeout=min(2.5, timeout)) as resp:
             raw = resp.read().decode("utf-8")
             return json.loads(raw), "live"
     except Exception as exc:
@@ -142,8 +199,14 @@ def check_local_spec_integrity(repo_dir: Path) -> dict:
     if expected_rm_hash and roadmap_path.is_file():
         rm = json.loads(roadmap_path.read_text(encoding="utf-8"))
         roadmap_hash = canonical_roadmap_bindings_hash(rm)
-        roadmap_ok = roadmap_hash == expected_rm_hash
-        if not roadmap_ok:
+        frontier_hash = canonical_roadmap_bindings_hash_frontier(rm)
+        if roadmap_hash == expected_rm_hash:
+            roadmap_ok = True
+        elif frontier_hash == expected_rm_hash:
+            roadmap_hash = frontier_hash
+            roadmap_ok = True
+        else:
+            roadmap_ok = False
             mismatches.append("mismatch:roadmap_bindings_sha256")
 
     return {
@@ -257,22 +320,31 @@ def _merge_v2_overlay(
     m_by_id = {m["id"]: m for m in milestones if "id" in m}
 
     for m in milestones:
-        m["origin"] = "live"
+        m["origin"] = "live_blueprint" if m.get("blueprint_decomp") else "live"
         m["live_status"] = str(m.get("status", "OPEN")).upper()
         m.setdefault("reductions", [])
         m.setdefault("active_claims", [])
         m.setdefault("handoffs", [])
         _enrich_milestone_with_lean(m, lean_info)
 
-    # Extract live proof-term provenance from local Lean files
+    # Extract live proof-term provenance from local Lean files (defensive for non-Lean & blueprint_decomp bindings)
     decl_to_node: dict[str, tuple[str, str | None]] = {}
     for m in milestones:
         for d in m.get("declarations", []) or []:
-            decl_to_node[d] = (m["id"], m.get("owner"))
+            if isinstance(d, str) and d.strip():
+                decl_to_node[d.strip()] = (m["id"], m.get("owner"))
         for b in m.get("bindings", []) or []:
-            decl_to_node[b["proof_decl"]] = (m["id"], m.get("owner"))
-            if b["target_prop"] in lean_info.get("declarations", {}):
-                decl_to_node[b["target_prop"]] = (m["id"], None)
+            if not isinstance(b, dict):
+                continue
+            pd = (b.get("proof_decl") or "").strip()
+            if pd:
+                decl_to_node[pd] = (m["id"], m.get("owner"))
+            dd = (b.get("disproof_decl") or "").strip()
+            if dd:
+                decl_to_node[dd] = (m["id"], m.get("owner"))
+            tp = (b.get("target_prop") or "").strip()
+            if tp and tp in lean_info.get("declarations", {}):
+                decl_to_node[tp] = (m["id"], None)
 
     live_provenance_edges: list[dict] = []
     seen_prov: set[tuple[str, str, str]] = set()
@@ -321,6 +393,10 @@ def _merge_v2_overlay(
             for field in (
                 "title_zh",
                 "difficulty",
+                "tier",
+                "is_crux",
+                "max_concurrent_claims",
+                "paradigm_axis",
                 "weight",
                 "paper_ref",
                 "math_summary",
@@ -333,7 +409,11 @@ def _merge_v2_overlay(
                 "audit_note_zh",
             ):
                 if field in ov:
-                    target[field] = ov[field]
+                    # Preserve fractional Track A/B live weights (e.g. 0.15, 0.45) unless missing
+                    if field == "weight" and target.get("weight") is not None:
+                        target["overlay_weight"] = ov[field]
+                    else:
+                        target[field] = ov[field]
 
             # Append overlay reductions (marked as origin=blueprint_v2) without erasing live ones
             live_decls = {r.get("decl") for r in target.get("reductions", []) if isinstance(r, dict)}
@@ -480,20 +560,35 @@ def build_arena_v2_payload(
         if obs_map:
             total_obstructions += len(obs_map.get("obstructions", []))
 
-        # Compute concurrent slot capacity & attach active hub lease counts per node
+        # Compute concurrent slot capacity & attach active hub lease counts, node overrides, and skeleton holes
         active_by_node = (hub_snapshot or {}).get("active_by_node", {})
+        overrides_by_node = (hub_snapshot or {}).get("node_overrides_map", {})
+        holes_by_track = [
+            h for h in (hub_snapshot or {}).get("skeleton_holes", [])
+            if h.get("track_id") == tid
+        ]
+        enriched["skeleton_holes"] = holes_by_track
         track_slots = 0
         for m in enriched.get("milestones", []):
-            m["hub_active_claims"] = active_by_node.get(f"{tid}:{m['id']}", 0)
-            if str(m.get("status", "")).upper() != "DONE":
+            nk = f"{tid}:{m['id']}"
+            m["hub_active_claims"] = active_by_node.get(nk, 0)
+            if nk in overrides_by_node:
+                m["hub_override"] = overrides_by_node[nk]
+            if str(m.get("status", "")).upper() != "DONE" and not m.get("blueprint_decomp"):
                 track_slots += int(m.get("max_concurrent_claims", 2) or 2)
         for sg in enriched.get("subgoals", []):
-            sg["hub_active_claims"] = active_by_node.get(f"{tid}:{sg['id']}", 0)
+            nk = f"{tid}:{sg['id']}"
+            sg["hub_active_claims"] = active_by_node.get(nk, 0)
+            if nk in overrides_by_node:
+                sg["hub_override"] = overrides_by_node[nk]
             if str(sg.get("status", "")).upper() != "REFUTED":
                 track_slots += int(sg.get("max_concurrent_claims", 2) or 2)
         for t4 in enriched.get("l4_tasks", []):
             t4["hub_active_claims"] = active_by_node.get(f"{tid}:{t4['id']}", 0)
             track_slots += int(t4.get("max_concurrent_claims", 3) or 3)
+        for h in holes_by_track:
+            if str(h.get("status", "")).upper() == "OPEN":
+                track_slots += 1
         enriched["analytics"]["concurrent_slots"] = track_slots
         total_slots += track_slots
 
@@ -509,16 +604,22 @@ def build_arena_v2_payload(
     sim80_report = json.loads(sim80_path.read_text(encoding="utf-8")) if sim80_path.is_file() else None
 
     payload = copy.deepcopy(base_arena)
-    payload["schema_version"] = "math-arena-v2"
+    payload["schema_version"] = "math-arena-v2.1"
     payload["v2_generated_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     payload["live_source_status"] = source_status
     payload["tracks"] = enriched_tracks
+    hub_sum = (hub_snapshot or {}).get("summary", {})
     payload["v2_summary"] = {
+        "track_count": len(enriched_tracks),
         "total_subgoals": total_subgoals,
         "total_reduction_routes": total_routes,
         "total_unlocked_frontier": total_unlocked,
         "total_obstructions": total_obstructions,
         "total_concurrent_slots": total_slots,
+        "metacognition_signals": len((hub_snapshot or {}).get("metacognition", {}).get("signals", [])),
+        "needs_replan_nodes": hub_sum.get("needs_replan_nodes", 0),
+        "skeleton_holes_open": hub_sum.get("skeleton_holes_open", 0),
+        "negative_cache_entries": hub_sum.get("negative_cache_entries", 0),
         "all_specs_intact": all(
             t.get("spec_integrity", {}).get("ok", True)
             for t in enriched_tracks
