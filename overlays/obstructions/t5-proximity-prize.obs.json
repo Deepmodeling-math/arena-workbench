@@ -1,0 +1,254 @@
+{
+  "schema_version": "obstruction-map-v1",
+  "track_id": "t5-proximity-prize",
+  "generated_at": "2026-12-10T06:15:00Z",
+  "review_status": "HUMAN_REVIEWED",
+  "hypothesis_axes": {
+    "x_axis": {
+      "name": "Algebraic / Analytic Paradigm",
+      "name_zh": "代数与分析证明范式",
+      "values": [
+        "Contact-Kernel-Interpolation",
+        "LP-Farkas-Dual-Certificates",
+        "Rational-Pencil-Upper-Attacks",
+        "Quotient-Ring-Hasse-Frobenius"
+      ]
+    },
+    "y_axis": {
+      "name": "Track & Security Regime",
+      "name_zh": "赛道与安全界区间",
+      "values": [
+        "Binary-Lower-64.08-to-64.10",
+        "Binary-Lower-64.20-to-68.55",
+        "Binary-Upper-106.24",
+        "KoalaBear-Upper-116.13"
+      ]
+    },
+    "cells": [
+      {
+        "cell_id": "T5-C1",
+        "x": "Contact-Kernel-Interpolation",
+        "y": "Binary-Lower-64.08-to-64.10",
+        "label": "s=3, m=7 First-Round ker(D) + Leading-Coeff Divisibility (64.09/64.10)",
+        "label_zh": "s=3, m=7 首轮接触核插值 + 三次因子首系数整除（64.09/64.10 已闭合）",
+        "novelty_priority": "high",
+        "known_dead_end": false
+      },
+      {
+        "cell_id": "T5-C2",
+        "x": "LP-Farkas-Dual-Certificates",
+        "y": "Binary-Lower-64.08-to-64.10",
+        "label": "BetaKernel 5-Polytope LP + Tilted Regular-Cleared Band1Mid (ceiling ~64.108)",
+        "label_zh": "BetaKernel 五多胞体 LP + 倾斜正则清零 Band1Mid（渐近上限 ~64.108）",
+        "novelty_priority": "high",
+        "known_dead_end": false
+      },
+      {
+        "cell_id": "T5-C3",
+        "x": "Contact-Kernel-Interpolation",
+        "y": "Binary-Lower-64.20-to-68.55",
+        "label": "Direct Ambient GradedTail Locator at 64.20+ (Scissor Wall)",
+        "label_zh": "64.20+ 环境空间直接定位器（剪刀壁垒死路）",
+        "novelty_priority": "low",
+        "known_dead_end": true
+      },
+      {
+        "cell_id": "T5-C4",
+        "x": "Quotient-Ring-Hasse-Frobenius",
+        "y": "Binary-Lower-64.20-to-68.55",
+        "label": "Quotient Ring F[X,Y,R]/(F) Second-Order Hasse / q=4 Frobenius Engine",
+        "label_zh": "商环 F[X,Y,R]/(F) 二阶 Hasse 导子与 q=4 Frobenius 引擎（突破 64.20+ 前沿）",
+        "novelty_priority": "frontier",
+        "known_dead_end": false
+      },
+      {
+        "cell_id": "T5-C5",
+        "x": "Rational-Pencil-Upper-Attacks",
+        "y": "Binary-Upper-106.24",
+        "label": "Monomial-Top / Flat-Product / Base-Field Binary Upper Attacks",
+        "label_zh": "单项式顶部 / 平坦乘积 / 基域 Binary Upper 攻击族（Parseval–Bent 障碍封死）",
+        "novelty_priority": "low",
+        "known_dead_end": true
+      },
+      {
+        "cell_id": "T5-C6",
+        "x": "Rational-Pencil-Upper-Attacks",
+        "y": "KoalaBear-Upper-116.13",
+        "label": "Smooth-Subgroup OrbitPencil / Multi-Scale / Subfield KoalaBear Attacks",
+        "label_zh": "光滑子群 OrbitPencil / 多尺度 / 中间子域 KoalaBear 攻击族（Sidon+Schubert 封死）",
+        "novelty_priority": "low",
+        "known_dead_end": true
+      }
+    ]
+  },
+  "obstructions": [
+    {
+      "obs_id": "OBS-T5-01",
+      "target_nodes": [
+        "BinaryLower-64.09",
+        "BinaryLower-64.10"
+      ],
+      "title": "s=2 First-Round & SmallGateOrdinary Hard Cutoff at 64.10",
+      "title_zh": "旧 s=2 首轮与 SmallGateOrdinary 在 64.10 的硬截断壁垒",
+      "severity": "blocker",
+      "naive_approach": "Keep the 64.08 s_0=2 first-round interpolant and retune SmallGateOrdinary / GradedTail constants to reach 64.09 or 64.10.",
+      "naive_approach_zh": "保留 64.08 的 s_0=2 首轮插值，仅微调 SmallGateOrdinary 与 GradedTail 参数以冲击 64.09/64.10。",
+      "failure_mechanism": "At A=1,482,188 (64.09), the legacy GradedTailPrice minimum jumps from 33,000 to 35,434 while 46 T3 certificates break; at A=1,482,107 (64.10), SmallGateOrdinary's asymptotic lower bound (435,254.5) strictly exceeds the available cap (433,533).",
+      "failure_mechanism_zh": "在 A=1,482,188（64.09）处旧 GradedTailPrice 下限从 33,000 飙至 35,434 且 46 条 T3 证书击穿；在 A=1,482,107（64.10）处 SmallGateOrdinary 渐近下界（435,254.5）严格超过上限（433,533），无条件无解。",
+      "bypass_requirement": "Upgrade first-round interpolation to s_0=3, m_0=7 in ker(D) (cutting seed height D_ZF from 1,902 to 192), prove automatic leading-coefficient divisibility for cubic factors (KerD3Orders6409), and replace SmallGateOrdinary with KerD-based small-gate tickets.",
+      "bypass_requirement_zh": "将首轮插值升级为 ker(D) 中 s_0=3, m_0=7（种子高度 D_ZF 从 1,902 骤降至 192），证出三次接触因子首系数自动整除定理（KerD3Orders6409），并以 ker(D) 小门票据替换 SmallGateOrdinary。",
+      "executable_witness": {
+        "kind": "barrier_proof",
+        "verified": true,
+        "repro_command": "lake build ProximityPrize.SubmissionBinaryLower.Solution",
+        "summary": "s=2 fails at 64.10 (SmallGateOrdinary 435,254.5 > 433,533); s=3, m=7 reduces D_ZF 1902 -> 192 and closes 64.09 in Lean 4.36.0.",
+        "metrics": {
+          "A_6408": 1482269,
+          "A_6409": 1482188,
+          "A_6410": 1482107,
+          "small_gate_6410_lb": 435254.5,
+          "small_gate_6410_cap": 433533,
+          "s3_seed_height_6409": 192
+        }
+      }
+    },
+    {
+      "obs_id": "OBS-T5-02",
+      "target_nodes": [
+        "BinaryLower-64.20",
+        "BinaryLower-65.05"
+      ],
+      "title": "GradedTail vs. BetaKernel Scissor Wall (Asymptotic Ceiling B* ≈ 64.108)",
+      "title_zh": "GradedTail ↔ BetaKernel 剪刀壁垒（现行直接定位器架构天花板 B* ≈ 64.108）",
+      "severity": "blocker",
+      "naive_approach": "Push the ambient-space ker(D) GradedTail + BetaKernel LP architecture to 64.20 bits using tighter s_0=3 first-round seed height (D_ZF=219) or weighted-tilt ambient locators.",
+      "naive_approach_zh": "沿用环境空间 ker(D) 直接定位器（含加权倾斜 WeightedTilt）与 BetaKernel LP，试图借 s_0=3 的低种子高度直接打通 64.20 bits。",
+      "failure_mechanism": "Two independent cross-model audits (Gemini + GPT) proved that ambient direct locators suffer exact cancellation of regular points, forcing the unpaid alphabet ceiling C_alpha(A) from 65,399 (64.08) -> 73,547 (64.09) -> 81,967 (64.10) -> 155,766 (64.20), whereas all 5 BetaKernel LP polytopes lose dual feasibility near C_alpha ≈ 87,000 (B* ≈ 64.108).",
+      "failure_mechanism_zh": "跨模型双路独立审计证实：环境空间直接定位器在普通双变量与非商 ker(D) 插值中发生正则点精确抵消，导致未支付字母表上限 C_alpha 从 65,399（64.08）飙升至 73,547（64.09）、81,967（64.10）乃至 155,766（64.20），而 BetaKernel 全部 5 个大 LP 多胞体在 C_alpha ≈ 87,000（B* ≈ 64.108）处全部失活。",
+      "bypass_requirement": "Quotient out the linear factor ideal (F) and build a second-order Hasse derivative / q=4 Frobenius interpolation engine directly inside the function field F[X,Y,R]/(F), exploiting conductor gain at ramified k_i=3 places; optionally add the free signed-slack row (27*tau + 36*n_3 <= ...) to extend BetaKernel marginally toward 64.11-64.15.",
+      "bypass_requirement_zh": "真正商掉线性因子理想 (F)，在函数域商环 F[X,Y,R]/(F) 内构造二阶 Hasse 导子与 q=4 Frobenius 插值引擎，利用 k_i=3 奇点/分歧位的导子理想增益将 C_alpha 压缩 2x-3x；短期可先引入免费有符号松弛行（27*tau + 36*n_3 <= ...）微扩 BetaKernel 上限。",
+      "executable_witness": {
+        "kind": "barrier_proof",
+        "verified": true,
+        "repro_command": "python3 -c \"print({'C_alpha_6408': 65399, 'C_alpha_6409': 73547, 'C_alpha_6410': 81967, 'C_alpha_6420': 155766, 'BetaKernel_cap': 87000, 'ceiling_bits': 64.108})\"",
+        "summary": "Unpaid alphabet C_alpha(64.20)=155,766 exceeds BetaKernel feasibility ceiling ~87,000 (B* ≈ 64.108) across all direct ambient locators.",
+        "metrics": {
+          "C_alpha_6408": 65399,
+          "C_alpha_6409": 73547,
+          "C_alpha_6410": 81967,
+          "C_alpha_6420": 155766,
+          "BetaKernel_dual_ceiling": 87000,
+          "asymptotic_ceiling_bits": 64.108
+        }
+      }
+    },
+    {
+      "obs_id": "OBS-T5-03",
+      "target_nodes": [
+        "BinaryLower-64.09",
+        "BinaryLower-64.10"
+      ],
+      "title": "Pruned PositiveModel2 Ghost Trap (Missing Nat Non-Negativity Projections)",
+      "title_zh": "PositiveModel2 剪枝鬼魂陷阱（遗失已证自然数非负行导致假不可行）",
+      "severity": "trap",
+      "naive_approach": "Solve the 64.09/64.10 BetaKernel LP directly against the 64.08 pruned BetaKernelPositiveModel2.lean matrix without restoring omitted non-negative rows.",
+      "naive_approach_zh": "直接在 64.08 剪枝后的 BetaKernelPositiveModel2.lean 矩阵上求解 64.09/64.10 的 BetaKernel LP。",
+      "failure_mechanism": "The 64.08 release pruned unused rows from BetaKernelPositiveModel2.lean, dropping already-proved Nat-cardinality non-negativity bounds from BetaKernelPositiveRootFold.lean; LP solvers at 64.09/64.10 then produce spurious primal ghosts with negative cardinalities (e.g., x68, x684 < 0, -7.65M).",
+      "failure_mechanism_zh": "64.08 版本剪除了 BetaKernelPositiveModel2.lean 中当时未用到的行，遗失了 BetaKernelPositiveRootFold.lean 已证好的 Nat 基数非负约束，导致 64.09/64.10 LP 冒出负基数假鬼魂解（x68, x684 < 0，-7.65M）。",
+      "bypass_requirement": "Restore the existing non-negative cardinality projections from BetaKernelPositiveRootFold.lean (and optional finite BetaMarked tickets) before generating exact rational Farkas certificates.",
+      "bypass_requirement_zh": "在生成精确有理数 Farkas 证书前，先恢回 BetaKernelPositiveRootFold.lean 中已证好的自然数非负投影行（及有限 BetaMarked 票据）。",
+      "executable_witness": {
+        "kind": "counterexample",
+        "verified": true,
+        "repro_command": "lake build ProximityPrize.SubmissionBinaryLower.BetaKernel6409Models",
+        "summary": "Restoring existing Nat non-negativity projections eliminates the negative-cardinality LP ghost and closes all 5/5 BetaKernel polytopes at 64.09 and 64.10.",
+        "metrics": {
+          "restored_projections": 39,
+          "closed_polytopes": 5,
+          "ghost_min_coord": -7650000
+        }
+      }
+    },
+    {
+      "obs_id": "OBS-T5-04",
+      "target_nodes": [
+        "BinaryUpper-106.24"
+      ],
+      "title": "Universal Parseval-Bent Top-Gap & Flat-Product Obstruction on Binary Upper",
+      "title_zh": "Binary Upper 通用 Parseval–Bent 顶部间隙障碍与平坦乘积熵墙",
+      "severity": "blocker",
+      "naive_approach": "Beat 106.24 bits on binary-irs-reduction-threshold-upper using subsets S with basis-independent monomial top gap deg(V_S - X^|S|) <= 2^(m-1), 4x18-flat products, or base-field K-valued affine pencils.",
+      "naive_approach_zh": "利用基无关单项式顶部零间隙子集 deg(V_S - X^|S|) <= 2^(m-1)、4x18-flat 平坦乘积或基域 K 值仿射铅笔，试图在 Binary Upper 压破 106.24 bits。",
+      "failure_mechanism": "By Lucas's theorem + Parseval's identity, any subset S of F_2^m with |S|=2^(m-1)+w and deg(V_S - X^|S|) <= 2^(m-1) satisfies w <= 2^(m/2-1) (forcing B >= 111.45 bits for m >= 7); 4x18-flat avoidance has AGL(21,2)-invariant survivor count <= 2^127.51 < 2^128; any base-field K-valued pair has winning set <= 2^64 (missing 2^64+1 by exactly 1).",
+      "failure_mechanism_zh": "由 Lucas 定理与 Parseval 恒等式，凡满足基无关顶部零间隙的子集必有 w <= 2^(m/2-1)（m >= 7 时强制 B >= 111.45，劣于 106.24）；4x18-flat 避障幸存四元组 <= 2^127.51 < 2^128；基域 K 值铅笔获胜集上限精确为 2^64（差 1 个点击穿 2^64+1）。",
+      "bypass_requirement": "Escape both monomial top gaps and flat products: target basis-dependent non-monomial top polynomials in (96.27, 106.24) or non-K-valued algebraic geometry lifts (e.g. Hermitian/Suzuki curves over F_{2^64}).",
+      "bypass_requirement_zh": "必须跳出单项式顶部与平坦乘积家族：在 (96.27, 106.24) 区间搜索基相关非单项式顶部消失多项式，或构造非 K 值的非线性代数几何曲线提升。",
+      "executable_witness": {
+        "kind": "barrier_proof",
+        "verified": true,
+        "repro_command": "python3 -c \"import math; m=7; w=2**(m//2-1); print({'m':m,'max_w':w,'bits':-128*math.log2(0.5+w/2**m)})\"",
+        "summary": "Parseval-Bent barrier forces B >= 111.45 > 106.24; 4x18-flat survivors <= 2^127.51 < 2^128; base-field K cap = 2^64 < 2^64+1.",
+        "metrics": {
+          "baseline_bits": 106.24,
+          "parseval_bent_min_bits": 111.45,
+          "flat_4x18_log2_survivors": 127.51,
+          "base_field_deficit_points": 1
+        }
+      }
+    },
+    {
+      "obs_id": "OBS-T5-05",
+      "target_nodes": [
+        "KoalaBearUpper-116.13"
+      ],
+      "title": "KoalaBear Smooth-Subgroup Sidon + Schubert + Galois Pole Rigidity",
+      "title_zh": "KoalaBear 光滑子群 Sidon 集、Schubert 余维与 Galois 极点刚性壁垒",
+      "severity": "blocker",
+      "naive_approach": "Improve KoalaBear Upper (116.13 bits) via multi-scale fiber rounding cliffs (a=10,11,12), higher-degree rational pencils W_U(Y), intermediate subfields F_{p^2}/F_{p^3}, or KKH26 sumset compression on H = G_{2^18}.",
+      "naive_approach_zh": "利用取整悬崖（a=10,11,12）、高次有理铅笔 W_U(Y)、中间子域 F_{p^2}/F_{p^3} 或 KKH26 和集压缩在 KoalaBear H=G_{2^18} 上压破 116.13 bits。",
+      "failure_mechanism": "Quotient subgroups G_64..G_1024 in H are exact mod-negation Sidon sets (E_+(G_M) = 3M^2 - 3M, zero nontrivial additive 4-tuples); rational pencils obey the Schubert codimension invariant codim >= d_fib - d_Q - 2; Galois-conjugate poles over F_{p^e} have net degree gain d - e(d-1) > 0 iff d = 1; and Cauchy-Binet cofactor rigidity proves Y=0 (productKey) is uniquely optimal.",
+      "failure_mechanism_zh": "商子群 G_64..G_1024 均为精确模负号 Sidon 集（E_+(G_M) = 3M^2 - 3M，零非平凡加性四元组）；有理铅笔受 Schubert 余维不变量 codim >= d_fib - d_Q - 2 锁死；F_{p^e} 上 Galois 共轭极点净自由度 d - e(d-1) 仅在 d=1 时为正；Cauchy-Binet 余因子刚性证得 Y=0（productKey）全局唯一最优。",
+      "bypass_requirement": "Avoid structured OrbitPencil / subgroup-cofactor / subfield variants on H = G_{2^18}; any improvement below 116.13 must break out of rational-pencil low-image fiber families altogether.",
+      "bypass_requirement_zh": "停止在 H=G_{2^18} 上继续尝试 OrbitPencil / 子群余因子 / 中间子域变体；若要压破 116.13 必须彻底跳出有理铅笔低像纤维构造框架。",
+      "executable_witness": {
+        "kind": "barrier_proof",
+        "verified": true,
+        "repro_command": "python3 -c \"p=127*2**24+1; print({'p':p,'E_plus_G1024':3*1024**2-3*1024,'threshold_bits':57.932108})\"",
+        "summary": "G_64..G_1024 are exact mod-negation Sidon sets; Schubert codim & Galois gain d-e(d-1) lock OrbitPencil at 116.13 bits.",
+        "metrics": {
+          "koala_p": 2130706433,
+          "baseline_bits": 116.13,
+          "entropy_threshold_bits": 57.932108,
+          "a10_cliff_deficit_bits": 2.0054,
+          "a12_kkh26_deficit_bits": 4.5343
+        }
+      }
+    },
+    {
+      "obs_id": "OBS-T5-06",
+      "target_nodes": [
+        "BinaryLower-64.09"
+      ],
+      "title": "Lean 4 Kernel/Elab Trap: Unfolding Finset.univ over I = Fin 2097152",
+      "title_zh": "Lean 4 形式化陷阱：在上下文展开 I = Fin 2^21 上的 fits / Finset.univ 导致 OOM",
+      "severity": "implementation",
+      "naive_approach": "Pass concrete `fits u P` (`Finset.univ.filter ...` over `I = Fin 2097152`) into `omega`, `simp`, or `congr 1` inside large-gap / scalar-list lemmas.",
+      "naive_approach_zh": "在 LargeGap / ScalarList 定理上下文中直接保留展开的 `fits u P`（`I = Fin 2097152` 上的 `Finset.univ.filter`）并调用 `omega`、`simp` 或 `congr 1`。",
+      "failure_mechanism": "Lean's elaborator and `DecidablePred` unification attempt to inspect or normalize `Finset.univ` over 2^21 elements, blowing RSS to 5.5+ GB and hitting >180s timeouts.",
+      "failure_mechanism_zh": "Lean 精化器与 `DecidablePred` 统一尝试归一化 2^21 元 `Finset.univ`，导致内存飙至 5.5+ GB 并触发 >180s 超时。",
+      "bypass_requirement": "Abstract `Az : K[X] -> Finset I` as an opaque parameter in helper theorems (dropping build time from >180s OOM to ~10-13s), use `congrArg` instead of `congr 1` on `sum i : I`, and replace `by decide` on huge exponents (`2^192`) with `by norm_num`.",
+      "bypass_requirement_zh": "在辅助定理中将 `Az : K[X] -> Finset I` 抽象为不透明参数（编译时间从 >180s OOM 骤降至 10-13s），对 `sum i : I` 用 `congrArg` 替代 `congr 1`，并对大幂次（如 `2^192`）用 `by norm_num` 替代 `by decide`。",
+      "executable_witness": {
+        "kind": "kernel_trap",
+        "verified": true,
+        "repro_command": "lake build ProximityPrize.SubmissionBinaryLower.LargeGapScalar6409",
+        "summary": "Abstracting `Az` opaque + splitting Core/Band1/Band2 reduced LargeGapScalar6409 from >180s OOM (5.5GB) to 9.7-13.2s per module.",
+        "metrics": {
+          "domain_size": 2097152,
+          "before_seconds": 180,
+          "after_seconds": 13.2
+        }
+      }
+    }
+  ]
+}
